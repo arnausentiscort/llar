@@ -925,3 +925,304 @@ input, select, textarea { font-size: 16px !important; }
 .cosa .av, .per-qui .av, .event .av, .pla-fila .av { font-size: 12.5px; }
 .plat .av, .regal-compro.altre .av, .pla-fila small .av { font-size: 11px; }
 @media (prefers-color-scheme: dark) { .av, .av-arnau, .av-nuria, .av-reshi, .av-junts { background: #1c1a18; } }
+
+/* --- la reforma (30/11/2026): quatre pestanyes amb icona i la caixa d'escriure fixa a baix, com al WhatsApp --- */
+.pestanyes { gap: 0; padding: 4px 8px max(6px, env(safe-area-inset-bottom)); }
+.pestanyes .pest { min-height: 52px; max-width: none; justify-content: center; gap: 3px; padding: 4px 0 2px; font-size: 11px; font-weight: 600; color: var(--text-3); }
+.pestanyes .pest[aria-pressed='true'] { color: var(--accent-fort); }
+.pestanyes .pest i { left: calc(50% + 6px); top: 0; }
+.composer { position: fixed; right: 0; bottom: calc(62px + env(safe-area-inset-bottom)); left: 0; z-index: 5; max-width: 560px; margin: 0 auto; padding: 8px 12px 6px; background: linear-gradient(transparent, var(--fons) 14px); }
+.composer .afegir { align-items: flex-end; gap: 6px; padding: 4px 4px 4px 12px; border-radius: 24px; }
+.composer .afegir textarea { min-height: 44px; padding: 11px 0; font-size: 16px; }
+.composer .afegir button { width: 40px; height: 40px; margin-bottom: 2px; border-radius: 50%; }
+body.amb-composer .pantalla { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+body.amb-full .composer { display: none; }
+.dt-accions { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.dt-accions .enllac, .titol-enviar { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.titol-enviar { margin-top: 2px; }
+@media (min-width: 900px) {
+	.pestanyes .pest { flex-direction: row; min-height: 0; height: 42px; padding: 0 14px; font-size: 15px; }
+	.composer { bottom: 0; padding-bottom: 16px; }
+	body.amb-composer .pantalla { padding-bottom: 120px; }
+}
+
+/* --- la reforma (30/11/2026, escrit amb Gemini i revisat): Avui, Més, la drecera i la benvinguda --- */
+.av-cap {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0 18px;
+}
+
+.av-cap h1 {
+  margin: 0;
+  font-family: 'New York', 'Iowan Old Style', Georgia, serif;
+  font-size: 34px;
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.av-data {
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+.av-dia,
+.av-compra {
+  padding: 16px 0;
+  border-top: 1px solid var(--vora);
+}
+
+.av-dia h2,
+.av-compra h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.av-num {
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.av-buit {
+  margin: 10px 0;
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+.av-fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 0;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.av-fila-boto {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.av-ic {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-2);
+}
+
+.av-cos {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.av-gris {
+  color: var(--text-3);
+}
+
+.av-qui {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+}
+
+.av-tria {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--vora);
+  border-radius: var(--radi);
+  background: var(--panell);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.av-resum {
+  margin: 4px 0 14px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.av-accions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.av-accions .boto-suau {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mes-llista {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.mes-grup {
+  border-top: 1px solid var(--vora);
+}
+
+.mes-fila {
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--vora);
+  text-align: left;
+  font: inherit;
+  font-size: 16px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.mes-ic {
+  flex: 0 0 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-2);
+}
+
+.mes-nom {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mes-detall {
+  flex: 0 0 auto;
+  font-size: 15px;
+  color: var(--text-3);
+}
+
+.mes-seg {
+  flex: 0 0 auto;
+  display: inline-flex;
+  color: var(--text-3);
+}
+
+.passos {
+  margin: 8px 0 20px;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.passos li {
+  padding-left: 4px;
+}
+
+.pas-copiar {
+  margin-top: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--panell);
+  border: 1px solid var(--vora);
+  border-radius: var(--radi);
+  font: inherit;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.pas-copiar code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  color: var(--text-2);
+  word-break: break-all;
+}
+
+.pas-copiar span {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-fort);
+}
+
+.drecera-prova {
+  margin: 0 0 18px;
+  padding: 12px 0;
+  border-top: 1px solid var(--vora);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.benvinguda {
+  list-style: none;
+  margin: 14px 0 20px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.benvinguda li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.benvinguda-ic {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  display: inline-flex;
+  color: var(--text-2);
+}
+
+.benvinguda .enllac {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .av-fila-boto,
+  .av-tria,
+  .mes-fila,
+  .pas-copiar {
+    transition: background-color 0.15s ease;
+  }
+}
+.av-dos .av + .av { margin-left: -6px; box-shadow: 0 0 0 2px var(--fons); }
