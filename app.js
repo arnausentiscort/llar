@@ -1757,115 +1757,70 @@ function vistaEntrar() {
 // --- la reforma (30/11/2026, escrit amb Gemini i revisat): la portada Avui, la pestanya Més, la drecera del WhatsApp, la benvinguda
 // i els textos que s'envien pel WhatsApp ---
 function vistaAvui() {
+  // (30/11/2026, opció C) a dalt, una targeta marró amb el d'avui; a sota, caixes blanques amb títol: el que ve i la compra
   const avui = new Date();
   const diaAvui = diaDe(avui);
   const subtitol = `${NOMS_DIES[avui.getDay()].toLowerCase()} ${avui.getDate()} ${deMes(avui.getMonth())}`;
   const llistaDies = dies();
   const evs = totsEvents();
-  const esPla = e => e.tipus !== 'info' && !e.festa;
-
-  const apatsAvui = totes('apat').filter(a => a.dia === diaAvui);
-  const evsAvui = delDia(evs, diaAvui);
-  const plansAvui = evsAvui.filter(esPla);
-  const foraAvui = foraDeCasa(evsAvui, diaAvui);
-
-  const textFora = moment => {
-    const f = foraAvui.filter(x => x.apat === moment);
-    if (!f.length) return '';
-    if (f.some(x => x.qui === JUNTS) || PERSONES.every(p => f.some(x => x.qui === p))) {
-      return 'no hi sou cap';
-    }
-    return f.map(x => `sense ${articleDe(x.qui)}${esc(x.qui)}`).join(' · ');
+  const esPla = (e) => e.tipus !== 'info' && !e.festa;
+  const apatsAvui = totes('apat').filter((a) => a.dia === diaAvui);
+  const plansAvui = delDia(evs, diaAvui).filter(esPla);
+  const fora = foraDeCasa(delDia(evs, diaAvui), diaAvui);
+  const quiAv = (q) => (q === JUNTS ? `<span class="av-qui av-dos">${PERSONES.map((p) => av(p)).join('')}</span>` : q ? `<span class="av-qui">${av(q)}</span>` : '');
+  const sense = (moment) => {
+    const f = fora.filter((x) => x.apat === moment);
+    return !f.length ? '' : f.length >= PERSONES.length ? 'no hi sou cap' : f.map((x) => `sense ${articleDe(x.qui)}${esc(x.qui)}`).join(' · ');
   };
-
-  const filaMenu = (moment, etiqueta) => {
-    const plats = apatsAvui.filter(a => momentDe(a) === moment);
-    const nota = textFora(moment);
-    const extra = nota ? `<span class="av-gris"> · ${nota}</span>` : '';
-    if (plats.length) {
-      const noms = plats.map(a => esc(a.nom)).join(', ');
-      return `
-        <div class="av-fila">
-          <span class="av-ic">${icona('plat', 18)}</span>
-          <div class="av-cos">${etiqueta} · ${noms}${extra}</div>
-        </div>`;
-    }
-    return `
-      <div class="av-fila">
-        <span class="av-ic">${icona('plat', 18)}</span>
-        <div class="av-cos">${etiqueta} · <span class="av-gris">Sense triar</span>${extra}</div>
-        <button type="button" class="av-tria" data-vista="menu">Tria’l</button>
-      </div>`;
+  // la targeta d'avui: dinar, sopar i plans, cadascun amb la seva hora (o el moment) a l'esquerra
+  const fila = (quan, que, extra = '', dia = '') =>
+    `<${dia ? `button type="button" data-dia-cal="${dia}"` : 'div'} class="av-fila"><b>${quan}</b><span>${que}</span>${extra}</${dia ? 'button' : 'div'}>`;
+  const apat = (moment, nom) => {
+    const plats = apatsAvui.filter((a) => momentDe(a) === moment).map((a) => esc(a.nom)).join(', ');
+    const s = sense(moment);
+    return plats || s ? fila(nom, `${plats || '<i>Sense triar</i>'}${s ? ` <small>${s}</small>` : ''}`) : '';
   };
-
-  const filaPla = (e, dia, prefix = '') => {
-    const hora = e.totDia ? 'Tot el dia' : horaDe(e.inici);
-    const inici = prefix ? `${esc(prefix)} · ${hora}` : hora;
-    return `
-      <button type="button" class="av-fila av-fila-boto" data-dia-cal="${esc(dia)}">
-        <span class="av-ic">${icona('menu', 18)}</span>
-        <span class="av-cos">${inici} · ${esc(e.nom || e.titol)}</span>
-        ${e.qui ? `<span class="av-qui${e.qui === JUNTS ? ' av-dos' : ''}">${e.qui === JUNTS ? PERSONES.map((p) => av(p)).join('') : av(e.qui)}</span>` : ''}
-      </button>`;
-  };
-
-  let htmlAvui = '';
-  if (!apatsAvui.length && !plansAvui.length && !foraAvui.length) {
-    htmlAvui = '<p class="av-buit">Avui no hi ha res apuntat.</p>';
-  } else {
-    htmlAvui = filaMenu('dinar', 'Dinar') + filaMenu('sopar', 'Sopar') + plansAvui.map(e => filaPla(e, diaAvui)).join('');
-  }
-
+  const linies = [
+    apat('dinar', 'Dinar'),
+    apat('sopar', 'Sopar'),
+    ...plansAvui.map((e) => fila(e.totDia ? 'Tot el dia' : horaDe(e.inici), esc(e.nom || e.titol), quiAv(e.qui), diaAvui)),
+  ].filter(Boolean);
+  const targetaAvui = `<section class="av-avui" aria-label="Avui">
+      <h2>${icona('avui', 16)} Avui</h2>
+      ${linies.length ? linies.join('') : '<p class="av-buit">Avui no hi ha res apuntat.</p>'}
+      ${apatsAvui.length ? '' : `<button type="button" class="av-tria" data-vista="menu">${icona('plat', 15)} Tria què sopeu</button>`}
+    </section>`;
+  // el que ve: demà sencer i, dels cinc dies següents, com a molt tres coses
   const dema = llistaDies[1];
-  const plansDema = dema ? delDia(evs, dema.dia).filter(esPla) : [];
-  const htmlDema = plansDema.length ? `
-    <section class="av-dia">
-      <h2>Demà</h2>
-      ${plansDema.map(e => filaPla(e, dema.dia)).join('')}
-    </section>` : '';
-
   const propers = [];
-  const vistos = new Set();
+  if (dema) for (const e of delDia(evs, dema.dia).filter(esPla)) propers.push({d: dema, e});
+  const vistos = new Set(propers.map((x) => x.e));
   for (const d of llistaDies.slice(2)) {
     for (const e of delDia(evs, d.dia).filter(esPla)) {
-      if (vistos.has(e)) continue;
+      if (vistos.has(e) || propers.length >= (dema ? 3 + propers.filter((x) => x.d === dema).length : 3)) continue;
       vistos.add(e);
-      propers.push({ d, e });
-      if (propers.length >= 3) break;
+      propers.push({d, e});
     }
-    if (propers.length >= 3) break;
   }
-  const htmlPropers = propers.length ? `
-    <section class="av-dia">
-      <h2>Aquests dies</h2>
-      ${propers.map(({ d, e }) => filaPla(e, d.dia, d.nom)).join('')}
-    </section>` : '';
-
+  const caixaVe = propers.length
+    ? `<section class="av-caixa">
+      <h2>${icona('menu', 16)} El que ve</h2>
+      ${propers.map(({d, e}) => fila(`${d.nom}${e.totDia ? '' : `<small>${horaDe(e.inici)}</small>`}`, esc(e.nom || e.titol), quiAv(e.qui), d.dia)).join('')}
+    </section>`
+    : '';
   const llista = pendents();
-  let htmlCompra = '';
-  if (llista.length) {
-    const noms = llista.slice(0, 4).map(c => esc(c.nom)).join(', ');
-    const mes = llista.length > 4 ? ` <span class="av-gris">+${llista.length - 4}</span>` : '';
-    htmlCompra = `
-      <section class="av-compra">
-        <h2>Per comprar <span class="av-num">${llista.length}</span></h2>
-        <p class="av-resum">${noms}${mes}</p>
-        <div class="av-accions">
-          <button type="button" class="boto-suau" data-vista="llista">Veure la llista</button>
-          <button type="button" class="boto-suau" data-enviar="llista">${icona('xat', 16)} Enviar per WhatsApp</button>
-        </div>
-      </section>`;
-  }
-
-  return `
-    <header class="av-cap">
-      <h1>Avui</h1>
-      <span class="av-data">${esc(subtitol)}</span>
-    </header>
-    <section class="av-dia">${htmlAvui}</section>
-    ${htmlDema}
-    ${htmlPropers}
-    ${htmlCompra}`;
+  const caixaCompra = llista.length
+    ? `<section class="av-caixa">
+      <h2>${icona('carro', 16)} Per comprar <small>${llista.length}</small></h2>
+      <p class="av-resum">${llista.slice(0, 4).map((c) => esc(c.nom)).join(', ')}${llista.length > 4 ? ` <small>i ${llista.length - 4} més</small>` : ''}</p>
+      <div class="av-accions">
+        <button type="button" class="boto-suau" data-vista="llista">Veure la llista</button>
+        <button type="button" class="boto-suau" data-enviar="llista">${icona('xat', 16)} Enviar per WhatsApp</button>
+      </div>
+    </section>`
+    : '';
+  return `<header class="av-cap"><h1>Hola, ${esc(estat.qui)}</h1><span class="av-data">${esc(subtitol)}</span></header>
+    ${targetaAvui}${caixaVe}${caixaCompra}`;
 }
 
 function vistaMes() {

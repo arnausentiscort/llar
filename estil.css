@@ -1,4 +1,6 @@
-/* La Llar: càlida i clara, per fer servir amb una mà al súper. Segueix el mode del mòbil (clar o fosc). */
+/* La Llar: càlida i clara. Des del 30/11/2026 sempre clara, també amb el mòbil en fosc (l'Arnau trobava el fosc massa negre):
+   els blocs del mode fosc hi són però desactivats amb «and (max-width: 0px)». Per tornar-lo a posar, treure-ho. */
+/* Pensada per fer servir amb una mà al súper. */
 :root {
 	--fons: #f7f2ec; --panell: #fffdfa; --panell-2: #f1e9e0; --vora: rgba(70, 40, 20, 0.09);
 	--text: #2a211c; --text-2: #6e6058; --text-3: #7f7066;
@@ -9,7 +11,7 @@
 	--radi: 18px;
 	color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
+@media (prefers-color-scheme: dark) and (max-width: 0px) {
 	/* mode fosc «Editorial»: negre pur, crema, línies fines en lloc de caixes i un toc de coure */
 	:root {
 		--fons: #000; --panell: #0b0b0b; --panell-2: #151413; --vora: rgba(245, 237, 224, 0.13);
@@ -233,7 +235,7 @@ svg { flex: none; }
 #avis:not(:has(button)) { padding-right: 18px; }
 #avis button { flex: none; height: 34px; padding: 0 12px; border: 0; border-radius: 10px; font-weight: 700; color: var(--groc); background: rgba(255, 255, 255, 0.1); }
 #avis.veure { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-@media (prefers-color-scheme: dark) { #avis { background: #1c1a18; } }
+@media (prefers-color-scheme: dark) and (max-width: 0px) { #avis { background: #1c1a18; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .full > * { flex-shrink: 0; }
 .form-recepta input, .form-recepta textarea, .plat-lliure input { font-weight: 500; color: var(--text); }
@@ -831,7 +833,7 @@ input, select, textarea { font-size: 16px !important; }
 .pla-rec { min-height: 32px; font-size: 13px; }
 
 /* «Editorial»: les peces fosques de Records i la Llar, en negre càlid en lloc del marró */
-@media (prefers-color-scheme: dark) {
+@media (prefers-color-scheme: dark) and (max-width: 0px) {
 	.avui-targeta, .tile-records, .rec-faunany { background: #121110; box-shadow: inset 0 0 0 1px var(--vora); }
 	.rec-viatge { background: #121110; }
 	.rec-hero { background: #151413; }
@@ -924,7 +926,7 @@ input, select, textarea { font-size: 16px !important; }
 .qui .av { font-size: 17px; }
 .cosa .av, .per-qui .av, .event .av, .pla-fila .av { font-size: 12.5px; }
 .plat .av, .regal-compro.altre .av, .pla-fila small .av { font-size: 11px; }
-@media (prefers-color-scheme: dark) { .av, .av-arnau, .av-nuria, .av-reshi, .av-junts { background: #1c1a18; } }
+@media (prefers-color-scheme: dark) and (max-width: 0px) { .av, .av-arnau, .av-nuria, .av-reshi, .av-junts { background: #1c1a18; } }
 
 /* --- la reforma (30/11/2026): quatre pestanyes amb icona i la caixa d'escriure fixa a baix, com al WhatsApp --- */
 .pestanyes { gap: 0; padding: 4px 8px max(6px, env(safe-area-inset-bottom)); }
@@ -1226,3 +1228,32 @@ body.amb-full .composer { display: none; }
   }
 }
 .av-dos .av + .av { margin-left: -6px; box-shadow: 0 0 0 2px var(--fons); }
+
+/* --- portada Avui, opció C (30/11/2026): la targeta marró d'avui a dalt i caixes blanques amb títol a sota --- */
+.av-cap { padding: 2px 2px 4px; }
+.av-cap h1 { font-size: 32px; }
+.av-avui, .av-caixa { display: flex; flex-direction: column; padding: 14px 16px 10px; border-radius: 22px; }
+.av-avui { color: #fff6ea; background: #3a2219; box-shadow: 0 10px 24px rgba(58, 34, 25, 0.22); }
+.av-caixa { background: var(--panell); box-shadow: inset 0 0 0 1px var(--vora), var(--ombra); }
+.av-avui h2, .av-caixa h2 { display: flex; align-items: center; gap: 7px; margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+.av-avui h2 { color: #e0b25a; }
+.av-caixa h2 { color: var(--accent-fort); }
+.av-caixa h2 small { font-weight: 500; color: var(--text-3); }
+.av-fila { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 7px 0; border: 0; font: inherit; text-align: left; color: inherit; background: none; }
+.av-fila + .av-fila { box-shadow: inset 0 1px 0 var(--vora); }
+.av-avui .av-fila + .av-fila { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.av-fila b { display: flex; flex: none; flex-direction: column; width: 76px; font-size: 14px; font-weight: 600; color: var(--text-2); }
+.av-fila b small { font-size: 12.5px; font-weight: 500; color: var(--text-3); }
+.av-fila span { flex: 1; min-width: 0; font-size: 16px; line-height: 1.3; }
+.av-fila span small { display: block; margin-top: 1px; font-size: 13px; color: var(--text-3); }
+.av-fila span i { font-style: normal; color: var(--text-3); }
+.av-avui .av-fila b, .av-avui .av-fila span small, .av-avui .av-fila span i { color: #c9b29c; }
+.av-avui .av-buit { margin: 4px 0 8px; font-size: 15px; color: #e6d6c4; }
+.av-avui .av-tria { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; min-height: 40px; margin: 6px 0 6px; padding: 0 14px; border: 0; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; color: #fff6ea; background: rgba(255, 255, 255, 0.13); }
+.av-resum { margin: 4px 0 12px; font-size: 16px; line-height: 1.4; color: var(--text); }
+.av-resum small { font-size: 14px; color: var(--text-3); }
+.av-accions { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 6px; }
+.av-qui .av { width: 26px; height: 26px; }
+.av-cap { flex-direction: column; align-items: flex-start; gap: 2px; }
+.av-fila .av-qui, .av-fila .av-qui .av { flex: none; min-width: 0; font-size: 13px; line-height: 1; }
+.av-fila .av-qui .av { width: 26px; height: 26px; }
