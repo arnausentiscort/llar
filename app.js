@@ -62,6 +62,7 @@ const ICONES = {
 	carro: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
 	plat: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 3 2h3Zm0 0v7"/>',
 	seguent: '<path d="m9 18 6-6-6-6"/>',
+	cor: '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>',
 	regal: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
 	secret: '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
 	enllac: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
@@ -626,7 +627,7 @@ function vistaLlista() {
 	const rapids = estat.editant ? [] : rapid();
 	const grups = grupsDe(p);
 	const total = p.length + carro.length;
-	return `${avisInstal·lar()}
+	return `${avisInstal·lar()}<header class="titol"><h1>Menjar</h1></header>
 	<form class="afegir" id="form-afegir">
 		<textarea id="text-afegir" name="text" rows="1" placeholder="Què falta? Un pla, un regal… Escriu o parla" enterkeyhint="done" autocomplete="off" autocorrect="on"></textarea>
 		<button type="button" class="boto-mic${estat.escoltant ? ' actiu' : ''}" data-mic aria-label="${estat.escoltant ? 'Parar' : 'Dictar'}">${icona('mic', 22)}</button>
@@ -655,7 +656,11 @@ function vistaLlista() {
 					.join('')}</ul>
 				<button type="button" class="boto-gran" data-buidar>${icona('fet', 18)} Ja ho hem comprat</button></section>`
 			: ''
-	}`;
+	}
+	${estat.editant ? '' : `<section class="org-sec"><div class="org-cap"><h2>A la cuina</h2></div><div class="org-llista">
+		<button type="button" class="org-fila" data-vista="menu">${icona('plat', 20)}<span class="org-text"><b>Menú de la setmana</b><small>${(() => { const ds = new Set(dies().map((d) => d.dia)); const n = totes('apat').filter((a) => ds.has(a.dia)).length; return n ? `${n} ${n === 1 ? 'plat' : 'plats'} triats` : 'Res triat encara'; })()}</small></span>${icona('seguent', 16)}</button>
+		<button type="button" class="org-fila" data-vista="receptes">${icona('recepta', 20)}<span class="org-text"><b>Receptes</b><small>${totes('recepta').length} receptes</small></span>${icona('seguent', 16)}</button>
+	</div></section>`}`;
 }
 
 // --- el menú: els propers set dies; cada plat posa els seus ingredients a la llista ---
@@ -794,13 +799,105 @@ const salutacio = () => {
 // --- els dos mons de la Llar: Nosaltres (records, calendari, regals, plans a fer) i Menjar (llista, menú, receptes, nevera).
 // A baix només hi ha aquests dos botons; cada pantalla de dins porta una fletxa per tornar a la seva portada.
 // (reforma del 30/11/2026) A baix hi ha quatre pestanyes: Avui, Compra, Calendari i Més. El que és dins de Més torna a Més.
-const MON_DE = {menu: 'mes', receptes: 'mes', regals: 'mes', records: 'mes', plans: 'mes', drecera: 'mes'};
-const NOM_MON = {mes: 'Més'};
+// (09/12/2026) Nosaltres, Organitzar, Menjar i Més: el que és dins d'una pestanya torna a la seva portada
+const MON_DE = {calendari: 'organitzar', regals: 'organitzar', plans: 'organitzar', menu: 'llista', receptes: 'llista', drecera: 'mes'};
+const NOM_MON = {organitzar: 'Organitzar', llista: 'Menjar', mes: 'Més'};
 const URL_LLAR = 'https://arnausentiscort.github.io/llar/';
 const dataLlarga = () => {
 	const ara = new Date();
 	return `${NOMS_DIES[ara.getDay()]} ${ara.getDate()} ${deMes(ara.getMonth())}`;
 };
+// --- (09/12/2026) la Llar en quatre pestanyes: Nosaltres (records), Organitzar (calendari, regals, plans), Menjar i Més ---
+// Les coses importants que vénen: aniversaris i dates especials a 3 setmanes, i plans dels dos a una setmana.
+// Si no n'hi ha cap, Nosaltres és només el mural.
+const ESPECIAL = /aniversari|cumple|natalici|sant |nadal|cap d.any|reis|san valent/i;
+function importants() {
+	const ara = new Date();
+	const fins = (n) => new Date(ara.getFullYear(), ara.getMonth(), ara.getDate() + n);
+	const vist = new Set();
+	const out = [];
+	for (const e of totsEvents()) {
+		if (e.tipus === 'info' || e.fi < ara) continue;
+		const titol = e.nom || e.titol || '';
+		const esp = ESPECIAL.test(titol);
+		if (!(esp && e.inici < fins(21)) && !(e.qui === JUNTS && !e.festa && e.inici < fins(7))) continue;
+		const k = `${normal(titol)}|${diaDe(e.inici)}`;
+		if (vist.has(k)) continue;
+		vist.add(k);
+		out.push({e, titol, esp});
+	}
+	return out.sort((a, b) => a.e.inici - b.e.inici).slice(0, 3);
+}
+function quanEs(d) {
+	const avui = new Date();
+	const n = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(avui.getFullYear(), avui.getMonth(), avui.getDate())) / 864e5);
+	return n <= 0 ? 'Avui' : n === 1 ? 'Demà' : n < 7 ? NOMS_DIES[d.getDay()] : `${d.getDate()} ${MESOS[d.getMonth()]}`;
+}
+function franjaImportant() {
+	const is = importants();
+	if (!is.length) return '';
+	const altre = PERSONES.find((p) => p !== estat.qui);
+	const fila = ({e, titol, esp}) => {
+		const avui = new Date();
+		const n = Math.round((new Date(e.inici.getFullYear(), e.inici.getMonth(), e.inici.getDate()) - new Date(avui.getFullYear(), avui.getMonth(), avui.getDate())) / 864e5);
+		const idees = esp && normal(titol).includes(normal(altre)) ? regalsDe(altre).length : 0;
+		const detall = esp
+			? [n > 1 ? `falten ${n} dies` : '', idees ? `${idees} ${idees === 1 ? 'idea' : 'idees'} de regal` : ''].filter(Boolean).join(' · ')
+			: e.totDia ? '' : horaDe(e.inici);
+		return `<button type="button" class="nf-fila${esp ? ' especial' : ''}" data-dia-cal="${diaDe(e.inici)}"><b>${esc(quanEs(e.inici))}</b><span>${esc(titol)}${detall ? `<small>${esc(detall)}</small>` : ''}</span>${icona('seguent', 16)}</button>`;
+	};
+	return `<section class="nf" aria-label="El que ve">${is.map(fila).join('')}</section>`;
+}
+function vistaNosaltres() {
+	return REC.vista(franjaImportant());
+}
+function vistaOrganitzar() {
+	const evs = totsEvents();
+	const ds = dies();
+	const esPla = (e) => e.tipus !== 'info' && !e.festa;
+	const setmana = ds
+		.map((d) => {
+			const ps = delDia(evs, d.dia).filter(esPla);
+			return `<button type="button" class="org-dia${d.avui ? ' avui' : ''}" data-dia-cal="${d.dia}" aria-label="${esc(d.nom)}: ${ps.length ? `${ps.length} ${ps.length === 1 ? 'pla' : 'plans'}` : 'res'}"><small>${DIES_CURTS[new Date(`${d.dia}T12:00`).getDay()]}</small><b>${d.num}</b><span>${ps.slice(0, 3).map((e) => `<i style="--c:${e.color}"></i>`).join('')}</span></button>`;
+		})
+		.join('');
+	const vistos = new Set();
+	const propers = [];
+	for (const d of ds)
+		for (const e of delDia(evs, d.dia).filter(esPla)) {
+			const k = `${e.titol}|${e.inici}`;
+			if (vistos.has(k) || propers.length >= 5) continue;
+			vistos.add(k);
+			propers.push({d, e});
+		}
+	const filaPla = ({d, e}) =>
+		`<button type="button" class="org-fila" data-dia-cal="${d.dia}"><span class="org-quan" style="--c:${e.color}"><i></i><b>${esc(d.nom)}</b><small>${e.totDia ? 'tot el dia' : horaDe(e.inici)}</small></span><span class="org-text"><b>${esc(e.nom || e.titol)}</b>${quiVa(e) ? `<small>${esc(quiVa(e).slice(3))}</small>` : ''}</span>${icona('seguent', 16)}</button>`;
+	const senseCal = !calendaris().length;
+	const altre = PERSONES.find((p) => p !== estat.qui);
+	const filaRegals = (p) => {
+		const ll = regalsDe(p);
+		const nom = p === estat.qui ? 'Els teus' : p === JUNTS ? 'Per a casa' : `Per a ${articleDe(p)}${p}`;
+		const ic = p === JUNTS ? `<span class="av av-junts">${icona('casa', 14)}</span>` : av(p);
+		const detall = ll.length ? ll.slice(0, 2).map((g) => g.nom).join(', ') + (ll.length > 2 ? ` i ${ll.length - 2} més` : '') : 'Cap idea encara';
+		return `<button type="button" class="org-fila" data-vista="regals" data-per="${p}">${ic}<span class="org-text"><b>${esc(nom)}</b><small>${esc(detall)}</small></span>${icona('seguent', 16)}</button>`;
+	};
+	const plans = totes('idea-pla').filter((p) => !p.fet).sort((a, b) => (b.quan ?? '').localeCompare(a.quan ?? ''));
+	return `<header class="titol titol-amb-boto"><h1>Organitzar</h1><button type="button" class="boto-suau" data-apunta="">${icona('mes', 16)} Apuntar</button></header>
+	<section class="org-sec">
+		<div class="org-cap"><h2>Aquesta setmana</h2><button type="button" class="enllac" data-vista="calendari">Veure el mes</button></div>
+		<div class="org-setmana">${setmana}</div>
+		${propers.length ? `<div class="org-llista">${propers.map(filaPla).join('')}</div>` : '<p class="org-buit">Cap pla aquesta setmana.</p>'}
+		${senseCal ? `<button type="button" class="enllac org-connecta" data-perfil>Connecta el Google Calendar de cadascú</button>` : ''}
+	</section>
+	<section class="org-sec">
+		<div class="org-cap"><h2>Regals</h2></div>
+		<div class="org-llista">${[altre, estat.qui, JUNTS].map(filaRegals).join('')}</div>
+	</section>
+	<section class="org-sec">
+		<div class="org-cap"><h2>Plans per fer</h2><button type="button" class="enllac" data-vista="plans">${plans.length ? 'Veure-ho tot' : 'Apuntar-ne un'}</button></div>
+		${plans.length ? `<div class="org-llista">${plans.slice(0, 3).map((p) => `<button type="button" class="org-fila" data-vista="plans">${av(p.qui)}<span class="org-text"><b>${esc(p.text)}</b></span>${icona('seguent', 16)}</button>`).join('')}</div>` : '<p class="org-buit">Una escapada, un restaurant, una excursió: el que voleu fer algun dia.</p>'}
+	</section>`;
+}
 function vistaPlans() {
 	const ps = totes('idea-pla');
 	const per = ps.filter((p) => !p.fet).sort((a, b) => (b.quan ?? '').localeCompare(a.quan ?? ''));
@@ -1846,13 +1943,6 @@ function vistaMes() {
     <header class="titol"><h1>Més</h1></header>
     <div class="mes-llista">
       <div class="mes-grup">
-        ${fila('data-vista="menu"', icona('plat', 20), 'Menú de la setmana', detallMenu)}
-        ${fila('data-vista="receptes"', icona('recepta', 20), 'Receptes', nReceptes)}
-        ${fila('data-vista="plans"', icona('estrella', 20), 'Plans a fer', detallPlans)}
-        ${fila('data-vista="regals"', icona('regal', 20), 'Regals', detallRegals)}
-        ${fila('data-vista="records"', icona('pin', 20), 'Records', nRecords)}
-      </div>
-      <div class="mes-grup">
         ${fila('data-vista="drecera"', icona('xat', 20), 'Apuntar des del WhatsApp', 'Com posar-ho')}
         ${fila('data-perfil', av(estat.qui), 'El teu perfil', estat.qui)}
       </div>
@@ -1891,10 +1981,9 @@ function fullBenvinguda() {
   return `
     <h2>La Llar, ara més fàcil</h2>
     <ul class="benvinguda">
-      <li>
-        <span class="benvinguda-ic">${icona('xat', 20)}</span>
-        <span>Escriu a baix com al WhatsApp: “falta llet”, “dissabte sopar amb els teus”. La Llar ja sap on va.</span>
-      </li>
+      <li><span class="benvinguda-ic">${icona('cor', 20)}</span><span><b>Nosaltres</b>: els vostres records amb fotos, i a dalt el que ve d'important.</span></li>
+      <li><span class="benvinguda-ic">${icona('menu', 20)}</span><span><b>Organitzar</b>: la setmana, els regals de cadascú i els plans per fer.</span></li>
+      <li><span class="benvinguda-ic">${icona('carro', 20)}</span><span><b>Menjar</b>: la compra, el menú i les receptes. Escriu “falta llet” i ja hi és.</span></li>
       <li>
         <span class="benvinguda-ic">${icona('enviar', 20)}</span>
         <span>Des del WhatsApp: Compartir → Llar, i s'apunta sol. <button type="button" class="enllac" data-vista="drecera">Com posar-ho</button></span>
@@ -1961,11 +2050,11 @@ function pintar() {
 		<button type="button" class="estat-xarxa ${estat.xarxa}" data-perfil title="${ESTAT_XARXA[estat.xarxa]}"><i></i>${perEnviar ? `${perEnviar} per enviar` : estat.xarxa === 'sense' ? 'Sense connexió' : ''}</button>
 		<button type="button" class="qui" data-perfil aria-label="${esc(estat.qui)}">${av(estat.qui)}</button>
 	</header>
-	<main class="pantalla">${MON_DE[estat.vista] ? `<button type="button" class="tornar" data-vista="${MON_DE[estat.vista]}">‹ ${NOM_MON[MON_DE[estat.vista]]}</button>` : ''}${{inici: vistaAvui, nosaltres: vistaAvui, menjar: vistaAvui, mes: vistaMes, drecera: vistaDrecera, plans: vistaPlans, records: REC.vista, llista: vistaLlista, menu: vistaMenu, receptes: vistaReceptes, regals: vistaRegals, calendari: vistaCalendari}[estat.vista]()}</main>
-	${['inici', 'nosaltres', 'menjar'].includes(estat.vista) ? `<div class="composer"><form class="afegir" id="form-afegir"><textarea id="text-afegir" name="text" rows="1" placeholder="Escriu o parla…" aria-label="Què apuntem?" enterkeyhint="send" autocomplete="off" autocorrect="on"></textarea><button type="button" class="boto-mic${estat.escoltant ? ' actiu' : ''}" data-mic aria-label="${estat.escoltant ? 'Parar' : 'Dictar'}">${icona('mic', 22)}</button><button type="submit" aria-label="Apuntar">${icona('enviar', 20)}</button></form></div>` : ''}
+	<main class="pantalla">${MON_DE[estat.vista] ? `<button type="button" class="tornar" data-vista="${MON_DE[estat.vista]}">‹ ${NOM_MON[MON_DE[estat.vista]]}</button>` : ''}${{inici: vistaNosaltres, nosaltres: vistaNosaltres, records: vistaNosaltres, organitzar: vistaOrganitzar, menjar: vistaLlista, mes: vistaMes, drecera: vistaDrecera, plans: vistaPlans, llista: vistaLlista, menu: vistaMenu, receptes: vistaReceptes, regals: vistaRegals, calendari: vistaCalendari}[estat.vista]()}</main>
+	${false ? `<div class="composer"><form class="afegir" id="form-afegir"><textarea id="text-afegir" name="text" rows="1" placeholder="Escriu o parla…" aria-label="Què apuntem?" enterkeyhint="send" autocomplete="off" autocorrect="on"></textarea><button type="button" class="boto-mic${estat.escoltant ? ' actiu' : ''}" data-mic aria-label="${estat.escoltant ? 'Parar' : 'Dictar'}">${icona('mic', 22)}</button><button type="submit" aria-label="Apuntar">${icona('enviar', 20)}</button></form></div>` : ''}
 	<nav class="pestanyes">
-		${[['inici', 'avui', 'Avui'], ['llista', 'carro', 'Compra'], ['calendari', 'menu', 'Calendari'], ['mes', 'punts', 'Més']]
-			.map(([v, ic, nom]) => `<button type="button" class="pest" data-vista="${v}" aria-pressed="${(MON_DE[estat.vista] ?? estat.vista) === v || (v === 'inici' && ['nosaltres', 'menjar'].includes(estat.vista))}">${icona(ic, 22)}<span>${nom}</span>${v === 'llista' && n ? `<i>${n}</i>` : ''}</button>`)
+		${[['inici', 'cor', 'Nosaltres'], ['organitzar', 'menu', 'Organitzar'], ['llista', 'carro', 'Menjar'], ['mes', 'punts', 'Més']]
+			.map(([v, ic, nom]) => `<button type="button" class="pest" data-vista="${v}" aria-pressed="${(MON_DE[estat.vista] ?? estat.vista) === v || (v === 'inici' && ['nosaltres', 'records'].includes(estat.vista)) || (v === 'llista' && estat.vista === 'menjar')}">${icona(ic, 22)}<span>${nom}</span>${v === 'llista' && n ? `<i>${n}</i>` : ''}</button>`)
 			.join('')}
 	</nav>
 	${
@@ -2040,7 +2129,8 @@ document.addEventListener('click', (ev) => {
 		estat.vista = d.vista;
 		estat.editant = false;
 		window.scrollTo(0, 0);
-		if (['calendari', 'menu', 'inici', 'nosaltres'].includes(d.vista)) carregarCalendaris();
+		if (d.per) estat.perRegals = d.per;
+		if (['calendari', 'menu', 'inici', 'nosaltres', 'organitzar'].includes(d.vista)) carregarCalendaris();
 		if (d.focus) requestAnimationFrame(() => document.getElementById(d.focus)?.focus());
 	} else if (d.fet) {
 		tocar(d.fet, {...f(d.fet), fet: true, fetQuan: ara(), perQui: estat.qui});

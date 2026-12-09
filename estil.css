@@ -1257,3 +1257,38 @@ body.amb-full .composer { display: none; }
 .av-cap { flex-direction: column; align-items: flex-start; gap: 2px; }
 .av-fila .av-qui, .av-fila .av-qui .av { flex: none; min-width: 0; font-size: 13px; line-height: 1; }
 .av-fila .av-qui .av { width: 26px; height: 26px; }
+
+/* --- (09/12/2026) Nosaltres: la franja del que ve (només si hi ha res important) i Organitzar --- */
+.nf { display: flex; flex-direction: column; margin: 0 0 22px; padding: 4px 16px; border-radius: var(--radi); background: var(--panell); box-shadow: inset 0 0 0 1px var(--vora), var(--ombra); }
+.nf-fila { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 8px 0; border: 0; font: inherit; text-align: left; color: inherit; background: none; }
+.nf-fila + .nf-fila { box-shadow: inset 0 1px 0 var(--vora); }
+.nf-fila > b { flex: none; min-width: 74px; font-size: 14px; font-weight: 600; color: var(--text-2); }
+.nf-fila.especial > b { color: var(--accent-fort); }
+.nf-fila > span { display: flex; flex: 1; flex-direction: column; min-width: 0; font-size: 16px; font-weight: 500; }
+.nf-fila small, .org-text small { margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--text-3); }
+.nf-fila > svg, .org-fila > svg:last-child { color: var(--text-3); }
+.org-sec { margin: 0 0 30px; }
+.org-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 4px 10px; }
+.org-cap h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.org-cap .enllac { min-height: 44px; padding: 0 2px; font-size: 15px; }
+.org-setmana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 0 0 12px; }
+.org-dia { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 64px; padding: 8px 0 6px; border: 0; border-radius: 14px; font: inherit; color: inherit; background: var(--panell); box-shadow: inset 0 0 0 1px var(--vora); }
+.org-dia small { font-size: 12px; color: var(--text-3); }
+.org-dia b { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.org-dia span { display: flex; gap: 3px; height: 6px; }
+.org-dia i { width: 6px; height: 6px; border-radius: 50%; background: var(--c, var(--accent)); }
+.org-dia.avui { color: #fff; background: var(--fons-boto); box-shadow: none; }
+.org-dia.avui small { color: rgba(255, 255, 255, 0.8); }
+.org-dia.avui i { background: #fff; }
+.org-llista { display: flex; flex-direction: column; padding: 2px 16px; border-radius: var(--radi); background: var(--panell); box-shadow: inset 0 0 0 1px var(--vora), var(--ombra); }
+.org-fila { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 0; border: 0; font: inherit; text-align: left; color: inherit; background: none; }
+.org-fila + .org-fila { box-shadow: inset 0 1px 0 var(--vora); }
+.org-fila > svg:first-child { color: var(--text-2); }
+.org-text { display: flex; flex: 1; flex-direction: column; min-width: 0; font-size: 16px; }
+.org-text b { overflow: hidden; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
+.org-quan { display: grid; grid-template-columns: 8px auto; align-items: center; column-gap: 8px; flex: none; min-width: 92px; }
+.org-quan i { grid-row: span 2; width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--accent)); }
+.org-quan b { font-size: 14px; font-weight: 600; }
+.org-quan small { font-size: 12.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.org-buit { margin: 0 4px 8px; font-size: 15px; line-height: 1.45; color: var(--text-2); }
+.org-connecta { min-height: 44px; margin: 4px 4px 0; font-size: 14.5px; }

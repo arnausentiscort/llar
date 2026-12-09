@@ -159,7 +159,7 @@ export function crearRecords(c) {
 			return Math.abs(mateix - avui) < 7 * 864e5;
 		});
 	}
-	function vista() {
+	function vista(extra = '') {
 		const espai = estat.recEspai ?? 'tot';
 		const rs = records();
 		const meus = espai === 'tot' ? rs : rs.filter((r) => r.espai === espai);
@@ -179,7 +179,7 @@ export function crearRecords(c) {
 		const buit = !rs.length
 			? `<div class="rec-buit"><b>El vostre racó</b><p>Els viatges, les cites i els projectes, amb les fotos. Toca <b>+</b>, tria fotos del carret i la data i el lloc surten sols.</p><button type="button" class="boto-suau" data-rec-ratis>Portar les fotos de Ratis</button></div>`
 			: '';
-		return `<header class="rec-cap"><div><small>Arnau i Núria</small><h1>Records</h1></div><button type="button" class="rec-mes" data-rec-nou aria-label="Nou record">${icona('mes', 22)}</button></header>
+		return `<header class="rec-cap"><div><small>Arnau i Núria</small><h1>Nosaltres</h1></div><button type="button" class="rec-mes" data-rec-nou aria-label="Nou record">${icona('mes', 22)}</button></header>${extra}
 		<div class="rec-xips">${xips}<button type="button" class="s-xip" data-rec-espai-nou>+ Espai</button></div>
 		${fa && espai === 'tot' ? `<button type="button" class="rec-faunany" data-rec="${fa.id}">${foto(fa.fotos[fa.portada ?? 0], 'p')}<span><small>Fa ${new Date().getFullYear() - Number(fa.des.slice(0, 4)) === 1 ? 'un any' : `${new Date().getFullYear() - Number(fa.des.slice(0, 4))} anys`}</small><b>${esc(fa.titol)}</b></span></button>` : ''}
 		${cos}${buit}
