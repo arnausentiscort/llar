@@ -871,7 +871,7 @@ function vistaOrganitzar() {
 			propers.push({d, e});
 		}
 	const filaPla = ({d, e}) =>
-		`<button type="button" class="org-fila" data-dia-cal="${d.dia}"><span class="org-quan" style="--c:${e.color}"><i></i><b>${esc(d.nom)}</b><small>${e.totDia ? 'tot el dia' : horaDe(e.inici)}</small></span><span class="org-text"><b>${esc(e.nom || e.titol)}</b>${quiVa(e) ? `<small>${esc(quiVa(e).slice(3))}</small>` : ''}</span>${icona('seguent', 16)}</button>`;
+		`<button type="button" class="org-fila" data-dia-cal="${d.dia}"><span class="org-quan" style="--c:${e.color}"><i></i><b>${esc(d.nom)}</b><small>${etiquetaHora(e, 'tot el dia')}</small></span><span class="org-text"><b>${esc(e.nom || e.titol)}</b>${quiVa(e) ? `<small>${esc(quiVa(e).slice(3))}</small>` : ''}</span>${icona('seguent', 16)}</button>`;
 	const senseCal = !calendaris().length;
 	const altre = PERSONES.find((p) => p !== estat.qui);
 	const filaRegals = (p) => {
@@ -929,6 +929,13 @@ function tipusPlat(a) {
 	return delNom?.[0] ?? TIPUS_PLAT.find(([, , re]) => re.test(text)) ?? null;
 }
 const DIES_CURTS = ['dg', 'dl', 'dt', 'dc', 'dj', 'dv', 'ds'];
+// qui menja què en un àpat: per a cada persona, els seus plats o on és si menja fora
+function quiMenja(seus, fora) {
+	return PERSONES.map((p) => {
+		const f = fora.find((x) => x.qui === p);
+		return {qui: p, fora: f ? (f.e.partit ? `⚽ ${horaDe(f.e.inici)}` : f.e.nom ?? f.e.titol) : null, plats: f ? [] : seus.filter((a) => perDe(a).includes(p))};
+	});
+}
 // el menú: una fila per dia (els pròxims set), amb el dinar i el sopar al costat. Tranquil: el tipus de plat en text petit,
 // i la persona només quan és per a un sol
 function vistaMenu() {
@@ -941,17 +948,26 @@ function vistaMenu() {
 		const seus = apats.filter((a) => a.dia === d.dia && momentDe(a) === m);
 		const fora = foraDeCasa(evs, d.dia).filter((x) => x.apat === m);
 		const ningu = fora.length === PERSONES.length;
+		const onEs = (x) => `${x.qui} · ${x.e.partit ? '⚽' : x.e.nom ?? x.e.titol}`;
 		if (!seus.length) {
 			const tupper = !ningu && nev.find((x) => (x.des ?? '') <= d.dia);
-			if (ningu) return `<div class="mc mc-buit fora"><span>Fora de casa</span></div>`;
-			return `<div class="mc mc-buit"><button type="button" data-obrir-dia="${d.dia}" data-moment="${m}">${icona('mes', 14)} Afegir</button>${tupper ? `<button type="button" class="mc-tupper" data-de-nevera="${tupper.id}" data-dia="${d.dia}" data-moment="${m}">${esc(tupper.nom)}?</button>` : ''}${fora.length ? `<small>${esc(fora[0].qui)} fora</small>` : ''}</div>`;
+			if (ningu) return `<button type="button" class="mc mc-buit fora" data-dia-cal="${d.dia}">${fora.map((x) => `<span>${esc(onEs(x))}</span>`).join('')}</button>`;
+			return `<div class="mc mc-buit"><button type="button" data-obrir-dia="${d.dia}" data-moment="${m}">${icona('mes', 14)} Afegir</button>${tupper ? `<button type="button" class="mc-tupper" data-de-nevera="${tupper.id}" data-dia="${d.dia}" data-moment="${m}">${esc(tupper.nom)}?</button>` : ''}${fora.length ? `<small>${esc(onEs(fora[0]))}</small>` : ''}</div>`;
+		}
+		// cadascú menja una cosa o algú és fora: una línia per persona («A Macarrons · N Oficina»)
+		const linies = quiMenja(seus, fora);
+		const igual = !fora.length && linies.every((l) => l.plats.map((a) => a.id).join() === linies[0].plats.map((a) => a.id).join());
+		if (!igual) {
+			return `<button type="button" class="mc mc-per" data-dia-cal="${d.dia}" aria-label="${esc(linies.map((l) => `${l.qui}: ${l.fora ?? (l.plats.map((a) => a.nom).join(', ') || 'res')}`).join('. '))}">
+			${linies.map((l) => `<span class="mc-p"><i>${l.qui[0]}</i><span${l.fora ? ' class="mc-fora"' : ''}>${esc(l.fora ?? (l.plats.map((a) => a.nom).join(', ') || '—'))}</span></span>`).join('')}
+		</button>`;
 		}
 		const a = seus[0];
 		const tip = tipusPlat(a);
 		const per = perDe(a);
 		return `<button type="button" class="mc" data-dia-cal="${d.dia}">
 			<small>${tip ? tip[1] : a.tipus === 'tupper' ? 'Tupper' : '&nbsp;'}${per.length === 1 ? ` · ${esc(per[0])}` : ''}</small>
-			<b>${esc(a.nom)}</b>${seus.length > 1 ? `<em>+${seus.length - 1}</em>` : ''}
+			<b>${esc(seus.slice(0, 3).map((x) => x.nom).join(', '))}</b>${seus.length > 3 ? `<em>+${seus.length - 3}</em>` : ''}
 		</button>`;
 	};
 	const primer = new Date(`${ds[0].dia}T12:00`);
@@ -1355,12 +1371,14 @@ function totsEvents() {
 		const titol = `${p.titol}${FRANGES[p.franja] ? ` · ${FRANGES[p.franja]}` : ''}${pers.length === 1 && pers[0] !== estat.qui ? ` · ${pers[0]}` : ''}`;
 		const inici = new Date(`${p.dia}T${p.hora ?? '00:00'}:00`);
 		const fi = p.hora ? new Date(inici) : new Date(iniciDia(p.fins ?? p.dia).getTime() + 864e5); // "fins": plans de diversos dies // amb hora: només l'inici (no sabem quan s'acaba)
-		fora.push({titol, nom: p.titol, inici, fi, totDia: !p.hora, qui, tipus: 'plans', partit: false, pla: p.id, festa: !!p.festa, persones: pers,
+		fora.push({titol, nom: p.titol, inici, fi, totDia: !p.hora, qui, tipus: 'plans', partit: false, pla: p.id, festa: !!p.festa, persones: pers, apat: APATS.some(([a]) => a === p.apat) ? p.apat : null,
 			color: qui === JUNTS ? 'var(--accent)' : /barça|barca/i.test(p.titol) ? COLOR_BARCA : /real tiesada/i.test(p.titol) ? COLOR_REAL : 'var(--text-2)'});
 	}
 	return fora.sort((a, b) => a.inici - b.inici);
 }
 const iniciDia = (dia) => new Date(`${dia}T00:00:00`);
+// un pla sense hora que és un àpat fora («Oficina», per dinar) diu «Dinar» en lloc de «Tot el dia»
+const etiquetaHora = (e, totDia = 'Tot el dia') => (e.totDia ? (e.apat ? majuscula(e.apat) : totDia) : horaDe(e.inici));
 const fiDia = (dia) => new Date(iniciDia(dia).getTime() + 864e5);
 const delDia = (evs, dia) => evs.filter((e) => e.inici < fiDia(dia) && e.fi > iniciDia(dia));
 const horaDe = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -1372,7 +1390,9 @@ function foraDeCasa(evs, dia) {
 		const a = new Date(iniciDia(dia).getTime() + h0 * 36e5);
 		const b = new Date(iniciDia(dia).getTime() + h1 * 36e5);
 		for (const q of PERSONES) {
-			const e = evs.find((x) => x.tipus !== 'info' && !x.totDia && x.qui === q && x.inici < b && x.fi > a);
+			// un pla marcat com a àpat fora («Oficina» per dinar) o qualsevol pla amb hora que agafa l'hora de menjar
+			const hiVa = (x) => (x.persones ?? [x.qui]).includes(q) || x.qui === q || x.qui === JUNTS;
+			const e = evs.find((x) => x.tipus !== 'info' && hiVa(x) && (x.apat ? x.apat === apat && diaDe(x.inici) === dia : !x.totDia && x.inici < b && x.fi > a));
 			if (e) fora.push({apat, qui: q, e});
 		}
 	}
@@ -1385,11 +1405,11 @@ function notaApats(evs, dia) {
 		const f = fora.filter((x) => x.apat === apat);
 		if (!f.length) return '';
 		const qui = f.length === PERSONES.length ? 'no sou cap a casa' : `${articleDe(f[0].qui)}${f[0].qui} no hi és`;
-		return `<p class="nota-apat">${icona('plat', 14)} <b>${majuscula(apat)}:</b> ${esc(qui)} <small>(${f.map((x) => `${x.e.partit ? '⚽ ' : ''}${horaDe(x.e.inici)}`).join(', ')})</small></p>`;
+		return `<p class="nota-apat">${icona('plat', 14)} <b>${majuscula(apat)}:</b> ${esc(qui)} <small>(${f.map((x) => `${x.e.partit ? '⚽ ' : ''}${x.e.totDia ? esc(x.e.nom ?? x.e.titol) : horaDe(x.e.inici)}`).join(', ')})</small></p>`;
 	}).join('');
 }
 const filaEvent = (e, dia) => {
-	const quan = e.totDia ? 'Tot el dia' : `${horaDe(e.inici)}${e.fi - e.inici > 0 && e.fi.toDateString() === e.inici.toDateString() ? `–${horaDe(e.fi)}` : ''}`;
+	const quan = e.totDia ? etiquetaHora(e) : `${horaDe(e.inici)}${e.fi - e.inici > 0 && e.fi.toDateString() === e.inici.toDateString() ? `–${horaDe(e.fi)}` : ''}`;
 	const multi = e.totDia && e.fi - e.inici > 864e5 ? ` <small>${dia === diaDe(e.inici) ? 'arriba' : diaDe(new Date(e.fi.getTime() - 864e5)) === dia ? 'marxa' : 'hi és'}</small>` : '';
 	return `<li class="event${e.tipus === 'info' ? ' info' : ''}" style="--c:${e.color}"><span class="event-hora">${quan}</span><span class="event-text"><b>${esc(e.titol)}</b>${multi}${e.lloc ? `<small>${esc(e.lloc)}</small>` : ''}</span>${e.tipus === 'info' ? '' : av(e.qui)}${e.pla ? `<button type="button" class="event-treure" data-treure-pla="${e.pla}" aria-label="Treure ${esc(e.titol)}">${icona('tancar', 14)}</button>` : ''}</li>`;
 };
@@ -1474,7 +1494,7 @@ function diaTriat(evs, dia, avui) {
 	const plans = seus.filter((e) => e.tipus !== 'info');
 	const info = seus.filter((e) => e.tipus === 'info');
 	const que = (e) => [e.partit ? 'Partit del Real' : e.barca ? 'Partit del Barça' : e.tipus === 'info' ? 'És a Reus' : '', e.lloc ? esc(e.lloc) : '', quiVa(e).replace(/^ · /, '')].filter(Boolean).join(' · ');
-	const fila = (e) => `<li class="dt-ev" style="--c:${e.color}"><span class="dt-hora">${e.totDia ? 'Tot el dia' : horaDe(e.inici)}</span><span class="dt-text"><b>${esc(e.partit ? e.titol.replace(/^⚽\s*/, '') : e.nom ?? e.titol)}</b>${que(e) ? `<small>${que(e)}</small>` : ''}</span>${e.pla ? `<button type="button" class="event-treure" data-treure-pla="${e.pla}" aria-label="Treure ${esc(e.nom)}">${icona('tancar', 14)}</button>` : ''}</li>`;
+	const fila = (e) => `<li class="dt-ev" style="--c:${e.color}"><span class="dt-hora">${etiquetaHora(e)}</span><span class="dt-text"><b>${esc(e.partit ? e.titol.replace(/^⚽\s*/, '') : e.nom ?? e.titol)}</b>${que(e) ? `<small>${que(e)}</small>` : ''}</span>${e.pla ? `<button type="button" class="event-treure" data-treure-pla="${e.pla}" aria-label="Treure ${esc(e.nom)}">${icona('tancar', 14)}</button>` : ''}</li>`;
 	const nom = NOMS_DIES[d.getDay()];
 	return `<section class="dia-triat">
 		<h2>${dia === avui ? `Avui, ${nom.toLowerCase()}` : nom} ${d.getDate()} ${deMes(d.getMonth())}</h2>
@@ -1542,7 +1562,7 @@ function vistaCalendari() {
 			</section>
 			<section class="cal-llista">
 				<h2>Plans <small>${MESOS_LLARGS[primer.getMonth()]}</small></h2>
-				${plans.length ? plans.map((e) => `<button type="button" class="pla-fila${diaDe(e.inici) < avui ? ' passat' : ''}" style="--c:${e.color}" data-dia-cal="${diaDe(e.inici)}"><span class="pla-dia"><b>${e.inici.getDate()}</b><small>${DIES_SETMANA[(e.inici.getDay() + 6) % 7]}</small></span><span class="pla-text"><b>${esc(e.titol)}</b><small>${e.totDia ? 'Tot el dia' : horaDe(e.inici)}${e.lloc ? ` · ${esc(e.lloc)}` : ''}${quiVa(e)}</small></span></button>`).join('') : '<p class="buit-petit">Cap pla aquest mes.</p>'}
+				${plans.length ? plans.map((e) => `<button type="button" class="pla-fila${diaDe(e.inici) < avui ? ' passat' : ''}" style="--c:${e.color}" data-dia-cal="${diaDe(e.inici)}"><span class="pla-dia"><b>${e.inici.getDate()}</b><small>${DIES_SETMANA[(e.inici.getDay() + 6) % 7]}</small></span><span class="pla-text"><b>${esc(e.titol)}</b><small>${etiquetaHora(e)}${e.lloc ? ` · ${esc(e.lloc)}` : ''}${quiVa(e)}</small></span></button>`).join('') : '<p class="buit-petit">Cap pla aquest mes.</p>'}
 			</section>
 			<section class="findes"><h2>Els propers caps de setmana</h2>${findes
 				.map((f) => `<button type="button" class="finde-fila" data-dia-cal="${f.ds}"><span class="finde-data"><small>ds</small><b>${f.d.getDate()}</b><small>${MESOS[f.d.getMonth()]}</small></span><span class="finde-coses">${f.seus.length ? f.seus.slice(0, 4).map((e) => `<span style="--c:${e.color}">${esc(e.titol)}</span>`).join('') : '<small>Lliure</small>'}</span></button>`)
@@ -1551,6 +1571,17 @@ function vistaCalendari() {
 	</div>`;
 }
 // el full d'un dia: els plans, qui és a Reus, qui menja a casa i el menú
+// al full del dia, el menú: «Dinar — Arnau: Macarrons · Núria: Oficina» (o un sol plat si és per als dos)
+function blocMenuDia(evs, dia, plats) {
+	const files = MOMENTS.map(([m, ic, nom]) => {
+		const linies = quiMenja(plats.filter((a) => momentDe(a) === m), foraDeCasa(evs, dia).filter((x) => x.apat === m));
+		if (!linies.some((l) => l.fora || l.plats.length)) return '';
+		const igual = !linies.some((l) => l.fora) && linies.every((l) => l.plats.map((a) => a.id).join() === linies[0].plats.map((a) => a.id).join());
+		const que = igual ? esc(linies[0].plats.map((a) => a.nom).join(', ')) : linies.map((l) => `<span class="dm-p"><i>${esc(l.qui)}</i>${esc(l.fora ?? (l.plats.map((a) => a.nom).join(', ') || '—'))}</span>`).join('');
+		return `<li><span class="dm-moment">${ic}${nom}</span><span class="dm-que">${que}</span></li>`;
+	}).join('');
+	return files ? `<div class="dia-bloc"><h3>Menú</h3><ul class="dm-llista">${files}</ul></div>` : notaApats(evs, dia);
+}
 function fullDia(dia) {
 	const evs = totsEvents();
 	const seus = delDia(evs, dia);
@@ -1561,7 +1592,7 @@ function fullDia(dia) {
 	return `<h2>${NOMS_DIES[d.getDay()]} ${d.getDate()} ${deMes(d.getMonth())}</h2>
 	<div class="dia-bloc"><h3>Plans</h3>${plans.length ? `<ul class="events">${plans.map((e) => filaEvent(e, dia)).join('')}</ul>` : '<p class="buit-petit">Cap pla.</p>'}</div>
 	${info.length ? `<div class="dia-bloc"><h3>A Reus</h3><ul class="events">${info.map((e) => filaEvent(e, dia)).join('')}</ul></div>` : ''}
-	${notaApats(evs, dia)}
+	${blocMenuDia(evs, dia, plats)}
 	<button type="button" class="boto-suau ample" data-apunta="${dia}">${icona('mes', 16)} Apuntar alguna cosa aquest dia</button>`;
 }
 // apuntar al Google Calendar: s'escriu com es diria i s'obre Google ja omplert
@@ -1880,7 +1911,7 @@ function vistaAvui() {
   const linies = [
     apat('dinar', 'Dinar'),
     apat('sopar', 'Sopar'),
-    ...plansAvui.map((e) => fila(e.totDia ? 'Tot el dia' : horaDe(e.inici), esc(e.nom || e.titol), quiAv(e.qui), diaAvui)),
+    ...plansAvui.map((e) => fila(etiquetaHora(e), esc(e.nom || e.titol), quiAv(e.qui), diaAvui)),
   ].filter(Boolean);
   const targetaAvui = `<section class="av-avui" aria-label="Avui">
       <h2>${icona('avui', 16)} Avui</h2>
@@ -2020,7 +2051,7 @@ function textDia(dia) {
   const plans = delDia(totsEvents(), dia).filter(e => e.tipus !== 'info' && !e.festa);
   if (!plans.length) return `📅 ${cap}: res apuntat`;
   const linies = plans.map(e => {
-    const hora = e.totDia ? 'Tot el dia' : horaDe(e.inici);
+    const hora = etiquetaHora(e);
     const qui = e.qui === JUNTS ? 'tots dos' : e.qui;
     const sufix = qui ? ` (${qui})` : '';
     return `• ${hora} ${e.nom || e.titol}${sufix}`;
@@ -2607,7 +2638,8 @@ function aplicarIA(d) {
 		const id = nouId();
 		const persones = PERSONES.filter((q) => (pl.persones ?? []).some((x) => normal(x) === normal(q)));
 		const hora = /^\d{2}:\d{2}$/.test(pl.hora ?? '') ? pl.hora : null;
-		tocar(id, {t: 'pla', titol: majuscula(pl.titol) + (pl.lloc && !normal(pl.titol).includes(normal(pl.lloc).replace(/^(a|al|a la|en|el|la) /, '')) ? ` ${/^(a|al|en|des de|per) /i.test(pl.lloc) ? pl.lloc : `a ${pl.lloc}`}` : ''), dia: pl.data, hora, franja: hora ? null : FRANGES[pl.franja] ? pl.franja : null, persones: persones.length ? persones : [estat.qui], qui: estat.qui, quan: ara()});
+		const apat = pl.apat === 'dinar' || pl.apat === 'sopar' ? pl.apat : null; // menja fora: el menú ho mostra en aquell àpat
+		tocar(id, {t: 'pla', titol: majuscula(pl.titol) + (pl.lloc && !normal(pl.titol).includes(normal(pl.lloc).replace(/^(a|al|a la|en|el|la) /, '')) ? ` ${/^(a|al|en|des de|per) /i.test(pl.lloc) ? pl.lloc : `a ${pl.lloc}`}` : ''), dia: pl.data, hora, franja: hora || apat ? null : FRANGES[pl.franja] ? pl.franja : null, apat, persones: persones.length ? persones : [estat.qui], qui: estat.qui, quan: ara()});
 		ids.push(id);
 	}
 	if (d.plans?.length) {
@@ -2622,17 +2654,48 @@ function aplicarIA(d) {
 		ids.push(id);
 	}
 	if (d.regals?.length) parts.push(d.regals.length === 1 ? 'un regal' : `${d.regals.length} regals`);
-	for (const m of d.menu ?? []) {
+	// la nevera: els tuppers que ja tenen (si ja hi és, no es repeteix)
+	const neveraNova = [];
+	for (const n of d.nevera ?? []) {
+		const nom = majuscula(String(n.nom ?? '').trim());
+		if (!nom || nevera().some((x) => normal(x.nom) === normal(nom))) continue;
+		const id = nouId();
+		tocar(id, {t: 'nevera', nom, racions: Math.max(1, Math.min(20, Math.round(Number(n.racions) || 1))), des: diaDe(new Date()), qui: estat.qui, quan: ara()});
+		ids.push(id);
+		neveraNova.push(id);
+	}
+	if (neveraNova.length) parts.push(`${neveraNova.length} a la nevera`);
+	// el menú: cada plat per a qui se'l menja; si és d'un tupper, en surt una ració per persona (com quan es tria a mà)
+	const gastat = []; // [id de la nevera, racions] per poder-ho desfer
+	const menuOrdre = [...(d.menu ?? [])].sort((a, b) => `${a.data}${a.apat === 'dinar' ? 0 : 1}`.localeCompare(`${b.data}${b.apat === 'dinar' ? 0 : 1}`));
+	for (const m of menuOrdre) {
 		if (!dataBona(m.data)) continue;
 		const moment = m.apat === 'dinar' ? 'dinar' : 'sopar';
-		const rec = totes('recepta').find((x) => !x.esborrat && normal(x.nom) === normal(m.plat));
+		const perIA = PERSONES.filter((q) => (m.per ?? []).some((x) => normal(x) === normal(q)));
+		const per = perIA.length ? perIA : perPerDefecte(m.data, moment);
 		const id = nouId();
-		tocar(id, {t: 'apat', dia: m.data, moment, tipus: rec ? 'recepta' : 'fet', recepta: rec?.id ?? null, nom: rec?.nom ?? majuscula(m.plat), per: [...PERSONES], qui: estat.qui});
+		const tup = m.tupper && nevera().find((x) => normal(x.nom) === normal(m.plat) || normal(x.nom).includes(normal(m.plat)) || normal(m.plat).includes(normal(x.nom)));
+		if (tup) {
+			const menja = Math.min(per.length, tup.racions);
+			tocar(tup.id, {...estat.files[tup.id].o, racions: tup.racions - menja, acabat: tup.racions - menja <= 0});
+			if (!neveraNova.includes(tup.id)) gastat.push([tup.id, menja]);
+			tocar(id, {t: 'apat', dia: m.data, moment, tipus: 'tupper', nevera: tup.id, consumides: menja, nom: tup.nom, per, qui: estat.qui});
+		} else {
+			const rec = totes('recepta').find((x) => !x.esborrat && normal(x.nom) === normal(m.plat));
+			tocar(id, {t: 'apat', dia: m.data, moment, tipus: rec ? 'recepta' : 'fet', recepta: rec?.id ?? null, nom: rec?.nom ?? majuscula(m.plat), per, qui: estat.qui});
+		}
 		ids.push(id);
 	}
-	if (d.menu?.length) parts.push(d.menu.length === 1 ? `${majuscula(d.menu[0].plat)} al menú` : `${d.menu.length} plats al menú`);
+	if (d.menu?.length) {
+		const m0 = d.menu[0];
+		const per0 = PERSONES.filter((q) => (m0.per ?? []).some((x) => normal(x) === normal(q)));
+		parts.push(d.menu.length === 1 ? `${majuscula(m0.plat)}${per0.length === 1 ? ` (${per0[0] === estat.qui ? 'tu' : per0[0]})` : ''} al menú` : `${d.menu.length} plats al menú`);
+	}
 	pintar();
-	const desfer = ids.length ? () => ids.forEach((id) => estat.files[id] && tocar(id, {...estat.files[id].o, esborrat: true})) : null;
+	const desfer = ids.length ? () => {
+		ids.forEach((id) => estat.files[id] && tocar(id, {...estat.files[id].o, esborrat: true}));
+		for (const [nid, n] of gastat) if (estat.files[nid]) tocar(nid, {...estat.files[nid].o, racions: estat.files[nid].o.racions + n, acabat: false});
+	} : null;
 	avisar(parts.length ? parts.join(' · ') : d.dubte || 'No hi he trobat res per apuntar', desfer);
 }
 

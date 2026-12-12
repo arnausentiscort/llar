@@ -650,6 +650,20 @@ input, select, textarea { font-size: 16px !important; }
 .mc.mc-buit .mc-tupper { min-height: 24px; font-size: 12px; color: var(--accent-fort); }
 .mc.mc-buit small { font-size: 11px; color: var(--text-3); }
 .mc.fora { justify-content: center; color: var(--text-3); font-size: 12.5px; }
+.mc.fora span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 100%; }
+/* una línia per persona quan cadascú menja una cosa o algú és fora */
+.mc.mc-per { justify-content: center; gap: 3px; }
+.mc-p { display: flex; align-items: baseline; gap: 6px; min-width: 0; font-size: 13px; font-weight: 600; line-height: 1.25; }
+.mc-p i { flex: none; width: 10px; font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--text-3); }
+.mc-p > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mc-p .mc-fora { font-weight: 500; color: var(--text-3); }
+/* el menú al full del dia */
+.dm-llista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.dm-llista li { display: grid; grid-template-columns: 76px 1fr; gap: 10px; align-items: baseline; font-size: 14.5px; }
+.dm-moment { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: var(--text-3); }
+.dm-que { display: grid; gap: 3px; font-weight: 600; }
+.dm-p { display: flex; gap: 8px; }
+.dm-p i { min-width: 44px; font-style: normal; font-weight: 500; color: var(--text-3); }
 .menu-nevera { margin-top: 22px; }
 .menu-nevera h2 { margin: 0 0 8px 4px; font-size: 15px; font-weight: 700; color: var(--text-2); }
 .menu-nevera h2 small { font-weight: 500; color: var(--text-3); }
