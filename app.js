@@ -608,7 +608,7 @@ function filaCosa(c) {
 	const q = quantitats(c.quant) ? `<b class="quant">${esc(quantitats(c.quant))}</b>` : '';
 	if (estat.editant)
 		return `<li><div class="cosa"><span class="ic-cosa">${iconaDe(c.nom, c.cat)}</span><span class="nom">${esc(c.nom)}${meta}</span>${q}<button type="button" class="treure" data-treure="${c.id}" aria-label="Treure ${esc(c.nom)}">${icona('paperera', 17)}</button></div></li>`;
-	return `<li><button type="button" class="cosa" data-fet="${c.id}"><span class="check"></span><span class="ic-cosa">${iconaDe(c.nom, c.cat)}</span><span class="nom">${esc(c.nom)}${meta}</span>${q}${av(c.qui)}</button></li>`;
+	return `<li><button type="button" class="cosa" data-fet="${c.id}"><span class="check"></span><span class="ic-cosa">${iconaDe(c.nom, c.cat)}</span><span class="nom">${esc(c.nom)}${meta}</span>${q}</button></li>`;
 }
 // el que els plats d'aquesta setmana fan servir del rebost: per mirar que n'hi hagi (un toc i va a la llista)
 function rebostSetmana() {
@@ -620,6 +620,20 @@ function rebostSetmana() {
 		for (const i of delRebost(estat.files[a.recepta]?.o)) if (!hiSon.has(canon(i.nom))) noms.set(canon(i.nom), i.nom);
 	}
 	return [...noms.values()];
+}
+// la setmana a dalt de tot de Menjar, petita, i el que queda a la nevera
+function blocSetmana() {
+	const nev = nevera();
+	return `<section class="menjar-setmana"><div class="org-cap"><h2>Menú de la setmana</h2><button type="button" class="enllac" data-vista="menu">Obrir</button></div>
+	${graellaMenu(dies(), true)}
+	${nev.length ? `<button type="button" class="ms-nevera" data-vista="menu"><span aria-hidden="true">🧊</span><span>${nev.map((x) => `${esc(x.nom)} <b>×${xifra(x.racions)}</b>`).join(' · ')}</span></button>` : ''}</section>`;
+}
+// la llista de la compra en bombolles: tocar-ne una la posa al carro
+function xipCosa(c) {
+	const plats = platsDe(c);
+	const per = plats.length ? plats.join(', ') : c.plat;
+	const q = quantitats(c.quant);
+	return `<button type="button" class="xip-cosa" data-fet="${c.id}"${per ? ` title="Per a: ${esc(per)}"` : ''}><span class="xc-ic">${iconaDe(c.nom, c.cat)}</span>${esc(c.nom)}${q ? `<b>${esc(q)}</b>` : ''}</button>`;
 }
 function vistaLlista() {
 	const p = pendents();
@@ -634,7 +648,8 @@ function vistaLlista() {
 		<button type="submit" aria-label="Afegir">${icona('mes', 22)}</button>
 	</form>
 	<div class="suggeriments" id="suggeriments" hidden></div>
-	${estat.editant ? '' : `<section class="rapid"><h2>${icona('estrella', 13)} D’un toc</h2><div class="rapids">${rapids.map((n) => fitxaRapid(n)).join('')}<button type="button" class="fitxa mes" data-rapid-tot><span class="fitxa-ic">${icona('mes', 22)}</span><span>Tots</span></button></div></section>`}
+	${estat.editant ? '' : blocSetmana()}
+	${estat.editant || total ? '' : `<section class="rapid"><h2>${icona('estrella', 13)} D’un toc</h2><div class="rapids">${rapids.map((n) => fitxaRapid(n)).join('')}<button type="button" class="fitxa mes" data-rapid-tot><span class="fitxa-ic">${icona('mes', 22)}</span><span>Tots</span></button></div></section>`}
 	${
 		total
 			? `<div class="barra-llista">
@@ -647,18 +662,22 @@ function vistaLlista() {
 		const r = estat.editant ? [] : rebostSetmana();
 		return r.length ? `<section class="rebost-setmana"><h2>Per als plats de la setmana, mireu que tingueu</h2><div class="xips">${r.map((n) => `<button type="button" data-rapid="${esc(n)}"><span>${iconaDe(n)}</span>${esc(n)}${icona('mes', 13)}</button>`).join('')}</div><small>Si alguna cosa s’ha acabat, toca-la i va a la llista.</small></section>` : '';
 	})()}
-	${grups.map((g) => `<section class="grup" style="--c:${colorCat(g.id)}"><h2><span class="emoji">${g.emoji}</span>${g.nom}<small>${g.coses.length}</small></h2><ul>${g.coses.map(filaCosa).join('')}</ul></section>`).join('')}
+	${
+		estat.editant
+			? grups.map((g) => `<section class="grup" style="--c:${colorCat(g.id)}"><h2><span class="emoji">${g.emoji}</span>${g.nom}<small>${g.coses.length}</small></h2><ul>${g.coses.map(filaCosa).join('')}</ul></section>`).join('')
+			: grups.map((g) => `<section class="compra-grup" style="--c:${colorCat(g.id)}"><h2><span class="emoji">${g.emoji}</span>${g.nom}<small>${g.coses.length}</small></h2><div class="compra-xips">${g.coses.map(xipCosa).join('')}</div></section>`).join('')
+	}
 	${!p.length && !carro.length ? `<div class="buit"><div class="buit-dibuix">${icona('carro', 34)}</div><b>No falta res</b><p>Escriu a dalt el que s’acabi, o tria què menjareu al <button type="button" class="enllac" data-vista="menu">Menú</button> i els ingredients vindran sols.</p></div>` : ''}
 	${
 		carro.length
 			? `<section class="grup carro"><h2>Al carro<small>${carro.length}</small></h2><ul>${carro
-					.map((c) => `<li><button type="button" class="cosa fet${c.id === estat.ultim ? ' nou' : ''}" data-desfer="${c.id}"><span class="check">${icona('fet', 14)}</span><span class="ic-cosa">${iconaDe(c.nom, c.cat)}</span><span class="nom">${esc(c.nom)}</span>${quantitats(c.quant) ? `<b class="quant">${esc(quantitats(c.quant))}</b>` : ''}${av(c.perQui ?? c.qui)}</button></li>`)
+					.map((c) => `<li><button type="button" class="cosa fet${c.id === estat.ultim ? ' nou' : ''}" data-desfer="${c.id}"><span class="check">${icona('fet', 14)}</span><span class="ic-cosa">${iconaDe(c.nom, c.cat)}</span><span class="nom">${esc(c.nom)}</span>${quantitats(c.quant) ? `<b class="quant">${esc(quantitats(c.quant))}</b>` : ''}</button></li>`)
 					.join('')}</ul>
 				<button type="button" class="boto-gran" data-buidar>${icona('fet', 18)} Ja ho hem comprat</button></section>`
 			: ''
 	}
+	${estat.editant || !total ? '' : `<section class="rapid"><h2>${icona('estrella', 13)} D’un toc</h2><div class="rapids">${rapids.map((n) => fitxaRapid(n)).join('')}<button type="button" class="fitxa mes" data-rapid-tot><span class="fitxa-ic">${icona('mes', 22)}</span><span>Tots</span></button></div></section>`}
 	${estat.editant ? '' : `<section class="org-sec"><div class="org-cap"><h2>A la cuina</h2></div><div class="org-llista">
-		<button type="button" class="org-fila" data-vista="menu">${icona('plat', 20)}<span class="org-text"><b>Menú de la setmana</b><small>${(() => { const ds = new Set(dies().map((d) => d.dia)); const n = totes('apat').filter((a) => ds.has(a.dia)).length; return n ? `${n} ${n === 1 ? 'plat' : 'plats'} triats` : 'Res triat encara'; })()}</small></span>${icona('seguent', 16)}</button>
 		<button type="button" class="org-fila" data-vista="receptes">${icona('recepta', 20)}<span class="org-text"><b>Receptes</b><small>${totes('recepta').length} receptes</small></span>${icona('seguent', 16)}</button>
 	</div></section>`}`;
 }
@@ -936,45 +955,57 @@ function quiMenja(seus, fora) {
 		return {qui: p, fora: f ? (f.e.partit ? `⚽ ${horaDe(f.e.inici)}` : f.e.nom ?? f.e.titol) : null, plats: f ? [] : seus.filter((a) => perDe(a).includes(p))};
 	});
 }
+// un emoji per plat i per lloc: la setmana s'entén d'un cop d'ull
+const EMOJI_TIPUS = {peix: '🐟', carn: '🥩', pasta: '🍝', arros: '🍚', llegums: '🫘', ous: '🍳', verdura: '🥦'};
+function emojiPlat(a) {
+	const n = normal(a.nom);
+	if (/gyoza|dumpling|empanad/.test(n)) return '🥟';
+	if (/pizza/.test(n)) return '🍕';
+	if (/hamburgues/.test(n)) return '🍔';
+	if (/sopa|caldo|brou/.test(n)) return '🍲';
+	if (/amanida/.test(n)) return '🥗';
+	return EMOJI_TIPUS[tipusPlat(a)?.[0]] ?? '🍽️';
+}
+function emojiLloc(text) {
+	const n = normal(text ?? '');
+	if (/^⚽/.test(text ?? '')) return '';
+	if (/oficina|feina|treball|\bofi\b/.test(n)) return '🏢 ';
+	if (/casa d|mare|pare|avi|iaia/.test(n)) return '🏠 ';
+	return '🥂 ';
+}
+const ambEmoji = (a) => `${emojiPlat(a)} ${a.nom}${a.tipus === 'tupper' ? ' 🥡' : ''}`;
 // el menú: una fila per dia (els pròxims set), amb el dinar i el sopar al costat. Tranquil: el tipus de plat en text petit,
 // i la persona només quan és per a un sol
-function vistaMenu() {
+function graellaMenu(ds, compacta) {
 	const apats = totes('apat');
-	const ds = dies();
-	const n = apats.filter((a) => ds.some((d) => d.dia === a.dia)).length;
 	const evs = totsEvents();
 	const nev = nevera();
 	const cela = (d, m) => {
 		const seus = apats.filter((a) => a.dia === d.dia && momentDe(a) === m);
 		const fora = foraDeCasa(evs, d.dia).filter((x) => x.apat === m);
 		const ningu = fora.length === PERSONES.length;
-		const onEs = (x) => `${x.qui} · ${x.e.partit ? '⚽' : x.e.nom ?? x.e.titol}`;
+		const onEs = (x) => `${x.qui} · ${x.e.partit ? '⚽' : emojiLloc(x.e.nom ?? x.e.titol) + (x.e.nom ?? x.e.titol)}`;
 		if (!seus.length) {
 			const tupper = !ningu && nev.find((x) => (x.des ?? '') <= d.dia);
 			if (ningu) return `<button type="button" class="mc mc-buit fora" data-dia-cal="${d.dia}">${fora.map((x) => `<span>${esc(onEs(x))}</span>`).join('')}</button>`;
-			return `<div class="mc mc-buit"><button type="button" data-obrir-dia="${d.dia}" data-moment="${m}">${icona('mes', 14)} Afegir</button>${tupper ? `<button type="button" class="mc-tupper" data-de-nevera="${tupper.id}" data-dia="${d.dia}" data-moment="${m}">${esc(tupper.nom)}?</button>` : ''}${fora.length ? `<small>${esc(onEs(fora[0]))}</small>` : ''}</div>`;
+			return `<div class="mc mc-buit"><button type="button" data-obrir-dia="${d.dia}" data-moment="${m}" aria-label="Afegir">${icona('mes', 14)}${compacta ? '' : ' Afegir'}</button>${tupper && !compacta ? `<button type="button" class="mc-tupper" data-de-nevera="${tupper.id}" data-dia="${d.dia}" data-moment="${m}">${esc(tupper.nom)}?</button>` : ''}${fora.length ? `<small>${esc(onEs(fora[0]))}</small>` : ''}</div>`;
 		}
 		// cadascú menja una cosa o algú és fora: una línia per persona («A Macarrons · N Oficina»)
 		const linies = quiMenja(seus, fora);
 		const igual = !fora.length && linies.every((l) => l.plats.map((a) => a.id).join() === linies[0].plats.map((a) => a.id).join());
 		if (!igual) {
 			return `<button type="button" class="mc mc-per" data-dia-cal="${d.dia}" aria-label="${esc(linies.map((l) => `${l.qui}: ${l.fora ?? (l.plats.map((a) => a.nom).join(', ') || 'res')}`).join('. '))}">
-			${linies.map((l) => `<span class="mc-p"><i>${l.qui[0]}</i><span${l.fora ? ' class="mc-fora"' : ''}>${esc(l.fora ?? (l.plats.map((a) => a.nom).join(', ') || '—'))}</span></span>`).join('')}
+			${linies.map((l) => `<span class="mc-p"><i>${l.qui[0]}</i><span${l.fora ? ' class="mc-fora"' : ''}>${esc(l.fora ? emojiLloc(l.fora) + l.fora : l.plats.map(ambEmoji).join(', ') || '—')}</span></span>`).join('')}
 		</button>`;
 		}
-		const a = seus[0];
-		const tip = tipusPlat(a);
-		const per = perDe(a);
+		const per = perDe(seus[0]);
 		return `<button type="button" class="mc" data-dia-cal="${d.dia}">
-			<small>${tip ? tip[1] : a.tipus === 'tupper' ? 'Tupper' : '&nbsp;'}${per.length === 1 ? ` · ${esc(per[0])}` : ''}</small>
-			<b>${esc(seus.slice(0, 3).map((x) => x.nom).join(', '))}</b>${seus.length > 3 ? `<em>+${seus.length - 3}</em>` : ''}
+			${per.length === 1 ? `<small>Només ${esc(per[0])}</small>` : ''}
+			<b>${esc(seus.slice(0, 3).map(ambEmoji).join(', '))}</b>${seus.length > 3 ? `<em>+${seus.length - 3}</em>` : ''}
 		</button>`;
 	};
-	const primer = new Date(`${ds[0].dia}T12:00`);
-	const ultim = new Date(`${ds[ds.length - 1].dia}T12:00`);
-	return `<header class="titol"><h1>Menú</h1><p>${primer.getDate()} ${deMes(primer.getMonth())} – ${ultim.getDate()} ${deMes(ultim.getMonth())}${n ? ` · ${n} ${n === 1 ? 'plat' : 'plats'}` : ''}</p>${n ? `<button type="button" class="enllac titol-enviar" data-enviar="menu">${icona('xat', 15)} Enviar per WhatsApp</button>` : ''}</header>
-	<div class="menu-cap"><span></span><span>Dinar</span><span>Sopar</span></div>
-	<div class="menu-dies">${ds
+	return `<div class="menu-cap"><span></span><span>☀️ Dinar</span><span>🌙 Sopar</span></div>
+	<div class="menu-dies${compacta ? ' menu-compacte' : ''}">${ds
 		.map((d) => {
 			const dt = new Date(`${d.dia}T12:00`);
 			const finde = [0, 6].includes(dt.getDay());
@@ -983,7 +1014,16 @@ function vistaMenu() {
 				${cela(d, 'dinar')}${cela(d, 'sopar')}
 			</div>`;
 		})
-		.join('')}</div>
+		.join('')}</div>`;
+}
+function vistaMenu() {
+	const ds = dies();
+	const n = totes('apat').filter((a) => ds.some((d) => d.dia === a.dia)).length;
+	const nev = nevera();
+	const primer = new Date(`${ds[0].dia}T12:00`);
+	const ultim = new Date(`${ds[ds.length - 1].dia}T12:00`);
+	return `<header class="titol"><h1>Menú</h1><p>${primer.getDate()} ${deMes(primer.getMonth())} – ${ultim.getDate()} ${deMes(ultim.getMonth())}${n ? ` · ${n} ${n === 1 ? 'plat' : 'plats'}` : ''}</p>${n ? `<button type="button" class="enllac titol-enviar" data-enviar="menu">${icona('xat', 15)} Enviar per WhatsApp</button>` : ''}</header>
+	${graellaMenu(ds, false)}
 	<section class="menu-nevera">
 		<h2>A la nevera <small>${nev.length ? `${nev.reduce((t, x) => t + x.racions, 0)} racions` : 'buida'}</small></h2>
 		${nev.length ? `<div class="nevera-xips">${nev.map((x) => `<button type="button" class="nevera-xip" data-nevera="${x.id}">${esc(x.nom)} <small>${xifra(x.racions)}</small></button>`).join('')}</div>` : ''}
