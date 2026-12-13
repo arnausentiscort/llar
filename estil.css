@@ -1329,3 +1329,8 @@ body.amb-full .composer { display: none; }
 .xip-cosa .xc-ic { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 999px; font-size: 17px; line-height: 1; background: color-mix(in srgb, var(--c) 14%, transparent); }
 .xip-cosa b { font-size: 12.5px; font-weight: 700; color: var(--c); }
 .xip-cosa:active { transform: scale(0.97); }
+
+/* «A Reus» compacte: a Nadal baixa molta gent, així que només es veu el recompte i la resta va plegada */
+.mes-reus summary { list-style: none; display: flex; align-items: center; min-height: 40px; padding: 4px 8px; font-size: 13.5px; font-weight: 700; color: var(--text-3); cursor: pointer; }
+.mes-reus summary::-webkit-details-marker { display: none; }
+.mes-reus[open] summary { color: var(--text-2); }

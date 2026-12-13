@@ -1424,6 +1424,8 @@ const delDia = (evs, dia) => evs.filter((e) => e.inici < fiDia(dia) && e.fi > in
 const horaDe = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 // qui no menja a casa: algú amb un pla (amb hora) que agafa l'hora de dinar o de sopar
 const APATS = [['dinar', 13.5, 15.5], ['sopar', 20.5, 22.5]];
+// «sopar de Nadal», «dinar Marc»: si el títol diu l'àpat, és fora a aquell àpat encara que l'hora (16:00) no hi caigui
+const apatDelTitol = (x) => (x.festa || /\bcasa\b/i.test(x.titol) ? null : /\b(sopar|cena)\b/i.test(x.titol) ? 'sopar' : /\b(dinar|comida|almuerzo)\b/i.test(x.titol) ? 'dinar' : null);
 function foraDeCasa(evs, dia) {
 	const fora = [];
 	for (const [apat, h0, h1] of APATS) {
@@ -1432,7 +1434,7 @@ function foraDeCasa(evs, dia) {
 		for (const q of PERSONES) {
 			// un pla marcat com a àpat fora («Oficina» per dinar) o qualsevol pla amb hora que agafa l'hora de menjar
 			const hiVa = (x) => (x.persones ?? [x.qui]).includes(q) || x.qui === q || x.qui === JUNTS;
-			const e = evs.find((x) => x.tipus !== 'info' && hiVa(x) && (x.apat ? x.apat === apat && diaDe(x.inici) === dia : !x.totDia && x.inici < b && x.fi > a));
+			const e = evs.find((x) => x.tipus !== 'info' && hiVa(x) && ((x.apat ?? apatDelTitol(x)) ? (x.apat ?? apatDelTitol(x)) === apat && diaDe(x.inici) === dia : !x.totDia && x.inici < b && x.fi > a));
 			if (e) fora.push({apat, qui: q, e});
 		}
 	}
@@ -1462,7 +1464,7 @@ function resumAvui(evs) {
 	return `<section class="avui-cal">
 		<h2>Avui <small>${NOMS_DIES[new Date().getDay()].toLowerCase()} ${new Date().getDate()} ${deMes(new Date().getMonth())}</small></h2>
 		${plans.length ? `<ul class="events">${plans.map((e) => filaEvent(e, avui)).join('')}</ul>` : '<p class="buit-petit">Cap pla per avui.</p>'}
-		${info.length ? `<div class="avui-info">${info.map((e) => `<span style="--c:${e.color}">${esc(e.nom)}</span>`).join('')} <small>a Reus</small></div>` : ''}
+		${info.length ? `<div class="avui-info" title="${esc(info.map((e) => e.nom).join(', '))}">${info.slice(0, 3).map((e) => `<span style="--c:${e.color}">${esc(e.nom.split(' ')[0])}</span>`).join('')}${info.length > 3 ? `<small>+${info.length - 3}</small>` : ''} <small>🏠</small></div>` : ''}
 	</section>`;
 }
 // una franja de dates curta: "27 → 29 nov", "18 des → 11 gen"
@@ -1557,6 +1559,7 @@ function vistaCalendari() {
 	const delMes = evs.filter((e) => e.inici < seguent && e.fi > primer);
 	const persones = delMes.filter((e) => e.tipus === 'info');
 	const plans = delMes.filter((e) => e.tipus !== 'info' && !e.festa);
+	const filaReus = (e) => `<button type="button" class="persona-fila" style="--c:${e.color}" data-dia-cal="${diaDe(e.inici < primer ? primer : e.inici)}"><i></i><b>${esc(e.nom)}</b><span>${franja(e)}</span></button>`;
 	const cel = (n) => {
 		const d = diaDe(new Date(primer.getFullYear(), primer.getMonth(), n));
 		const seus = delDia(evs, d);
@@ -1569,7 +1572,7 @@ function vistaCalendari() {
 			<b>${n}</b>
 			<span class="cel-plans">${ps.slice(0, 3).map((e) => (e.partit ? '<i class="partit">⚽</i>' : `<i style="--c:${e.color}"></i>`)).join('')}${ps.length > 3 ? '<em>+</em>' : ''}</span>
 			<span class="cel-textos">${agrupaEtiquetes(ps, d).slice(0, 3).map((g) => `<span class="cel-ev" style="--c:${g.color}" title="${esc(g.titols.join(' · '))}"><i class="cel-emo">${g.emo}</i><span class="cel-mot">${esc(g.mots.join(', '))}</span></span>`).join('')}${agrupaEtiquetes(ps, d).length > 3 ? `<em>+${agrupaEtiquetes(ps, d).length - 3}</em>` : ''}</span>
-			${info.length ? `<span class="cel-ev cel-reus" title="${esc(info.map((e) => e.nom).join(', '))} a Reus"><i class="cel-emo">🏠</i><span class="cel-mot">${esc(info.map((e) => e.nom.split(' ')[0]).join(', '))}</span></span>` : ''}
+			${info.length ? `<span class="cel-ev cel-reus" title="${esc(info.map((e) => e.nom).join(', '))} a Reus"><i class="cel-emo">🏠</i><span class="cel-mot">${esc(info.length > 2 ? String(info.length) : info.map((e) => e.nom.split(' ')[0]).join(', '))}</span></span>` : ''}
 		</button>`;
 	};
 	// els propers caps de setmana, que és el que més es mira
@@ -1589,7 +1592,7 @@ function vistaCalendari() {
 			${calendaris().length || totes('pla').length ? '' : `<div class="connecta-cal"><b>Connecta els vostres calendaris</b><p>Enganxa l’enllaç secret del teu Google Calendar i aquí veureu els plans de tots dos i qui és a Reus, tot junt.</p><button type="button" class="boto-suau" data-perfil>${icona('menu', 16)} Connectar el meu</button></div>`}
 			<section class="mes">
 				<div class="mes-cap"><button type="button" class="boto-suau" data-mes-cal="-1" aria-label="Mes anterior">‹</button><b>${nomMes}</b><button type="button" class="boto-suau" data-mes-cal="1" aria-label="Mes següent">›</button></div>
-				<div class="llegenda">${mostra('plans', `${icona('menu', 13)} Plans`)}${mostra('info', `${icona('pin', 13)} Qui és a Reus`)}<span class="claus"><span><i style="--c:var(--accent)"></i>Tots dos</span><span><i style="--c:${COLOR_REAL}"></i>Real Tiesada</span><span><i style="--c:${COLOR_BARCA}"></i>Barça</span></span></div>
+				<div class="llegenda">${mostra('plans', `${icona('menu', 13)} Plans`)}${mostra('info', `${icona('pin', 13)} A Reus`)}<span class="claus"><span><i style="--c:var(--accent)"></i>Tots dos</span><span><i style="--c:${COLOR_REAL}"></i>Real Tiesada</span><span><i style="--c:${COLOR_BARCA}"></i>Barça</span></span></div>
 				<div class="graella-mes">${DIES_SETMANA.map((d, i) => `<small class="${i > 4 ? 'finde' : ''}">${d}</small>`).join('')}${'<span></span>'.repeat(buits)}${[...Array(nDies)].map((_, i) => cel(i + 1)).join('')}</div>
 			</section>
 			${diaTriat(evs, sel, avui)}
@@ -1597,8 +1600,8 @@ function vistaCalendari() {
 		</div>
 		<div class="cal-dre">
 			<section class="cal-llista">
-				<h2>Qui és a Reus <small>${MESOS_LLARGS[primer.getMonth()]}</small></h2>
-				${persones.length ? persones.map((e) => `<button type="button" class="persona-fila" style="--c:${e.color}" data-dia-cal="${diaDe(e.inici < primer ? primer : e.inici)}"><i></i><b>${esc(e.nom)}</b><span>${franja(e)}</span></button>`).join('') : '<p class="buit-petit">Ningú aquest mes.</p>'}
+				<h2>A Reus <small>${MESOS_LLARGS[primer.getMonth()]}${persones.length ? ` · ${persones.length}` : ''}</small></h2>
+				${persones.length ? `${persones.slice(0, 4).map(filaReus).join('')}${persones.length > 4 ? `<details class="mes-reus"><summary>+${persones.length - 4} més</summary>${persones.slice(4).map(filaReus).join('')}</details>` : ''}` : '<p class="buit-petit">Ningú aquest mes.</p>'}
 			</section>
 			<section class="cal-llista">
 				<h2>Plans <small>${MESOS_LLARGS[primer.getMonth()]}</small></h2>
