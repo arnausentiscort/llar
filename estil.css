@@ -1334,3 +1334,10 @@ body.amb-full .composer { display: none; }
 .mes-reus summary { list-style: none; display: flex; align-items: center; min-height: 40px; padding: 4px 8px; font-size: 13.5px; font-weight: 700; color: var(--text-3); cursor: pointer; }
 .mes-reus summary::-webkit-details-marker { display: none; }
 .mes-reus[open] summary { color: var(--text-2); }
+
+/* plans en proposta: encara no són plans */
+.event.proposta, .dt-ev.proposta { opacity: .72; outline: 1px dashed color-mix(in srgb, var(--c) 55%, transparent); outline-offset: -1px; }
+.proposta-xip { font-weight: 700; }
+.accepta-pla { flex: none; min-height: 44px; border: 0; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--on-accent, #fff); background: var(--accent); }
+
+.plat.proposta { opacity: .72; outline: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: -1px; border-radius: 12px; }
