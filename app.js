@@ -328,10 +328,12 @@ async function sincronitzar() {
 	try {
 		const pujar = [...estat.cua].filter((id) => estat.files[id]);
 		if (pujar.length) {
+			const enviades = pujar.map((id) => estat.files[id]);
 			const files = await Promise.all(pujar.map(async (id) => ({id, casa: estat.casa, dades: await xifrar(estat.files[id].o), actualitzat: estat.files[id].a})));
 			const r = await fetch(`${SUPABASE.url}/rest/v1/llar`, {method: 'POST', headers: {...capcals(), Prefer: 'resolution=merge-duplicates,return=minimal'}, body: JSON.stringify(files)});
 			if (!r.ok) throw new Error(`Supabase ${r.status}`);
-			for (const id of pujar) estat.cua.delete(id);
+			// si mentre pujava s'ha tornat a tocar (marcar i desfer de pressa), la nova encara s'ha d'enviar
+			pujar.forEach((id, i) => estat.files[id] === enviades[i] && estat.cua.delete(id));
 		}
 		const r = await fetch(`${SUPABASE.url}/rest/v1/llar?casa=eq.${estat.casa}&select=id,dades,actualitzat`, {headers: capcals()});
 		if (!r.ok) throw new Error(`Supabase ${r.status}`);
@@ -354,6 +356,7 @@ async function sincronitzar() {
 		if (abans !== 'sense') pintar();
 	} finally {
 		sincronitzant = false;
+		if (estat.xarxa === 'al-dia' && [...estat.cua].some((id) => estat.files[id])) pujarAviat(); // el que ha quedat per enviar
 	}
 }
 setInterval(() => document.visibilityState === 'visible' && sincronitzar(), CADA);
