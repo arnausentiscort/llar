@@ -5,6 +5,9 @@
 import {SUPABASE} from './config.js';
 import {crearRecords} from './records.js';
 import {crearJunts} from './junts.js';
+import {crearCasa} from './casa.js';
+import {icona, dibuix} from './icones.js';
+import {rajola, fonsRajola} from './rajoles.js';
 
 const PERSONES = ['Arnau', 'Núria'];
 const ITERACIONS = 150000;
@@ -40,46 +43,6 @@ const normal = (s) =>
 		.trim();
 const majuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-// --- icones (Lucide, ISC) ---
-const ICONES = {
-	xat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
-	enviar: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
-	punts: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
-	copiar: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
-	casa: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-	llista: '<path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/>',
-	menu: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
-	recepta: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
-	mes: '<path d="M5 12h14"/><path d="M12 5v14"/>',
-	fet: '<path d="M20 6 9 17l-5-5"/>',
-	tancar: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
-	nuvol: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
-	sense: '<path d="m2 2 20 20"/><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"/><path d="M21.532 16.5A4.5 4.5 0 0 0 17 11h-1.79A7 7 0 0 0 8.689 5.36"/>',
-	mobil: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
-	paperera: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
-	compartir: '<path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>',
-	editar: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
-	cerca: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
-	carro: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
-	plat: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 3 2h3Zm0 0v7"/>',
-	seguent: '<path d="m9 18 6-6-6-6"/>',
-	cor: '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>',
-	regal: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
-	secret: '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
-	enllac: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
-	sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
-	lluna: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
-	nevera: '<path d="M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6Z"/><path d="M5 10h14"/><path d="M15 7v6"/>',
-	tupper: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
-	pin: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
-	llamp: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
-	mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/>',
-	estrella: '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
-};
-ICONES.avui = ICONES.sol;
-const icona = (nom, mida = 18) =>
-	`<svg xmlns="http://www.w3.org/2000/svg" width="${mida}" height="${mida}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[nom]}</svg>`;
-
 // --- els tipus de producte, en l'ordre d'un súper. Les paraules, en català i en castellà ---
 const CATEGORIES = [
 	['fruita', 'Fruita i verdura', '🥬', 'fruita, fruta, poma, manzana, pera, platan, platano, banana, taronja, naranja, mandarina, llimona, limon, maduixa, fresa, raim, uva, kiwi, pinya, pina, melo, melon, sindria, sandia, preseg, melocoton, enciam, lechuga, tomaquet, tomate, ceba, cebolla, all, ajo, pastanaga, zanahoria, patata, carbassa, calabaza, carbasso, calabacin, alberginia, berenjena, pebrot, pimiento, cogombre, pepino, espinac, espinaca, broquil, brocoli, coliflor, col, mongeta tendra, judia verde, porro, puerro, bolet, champinon, xampinyo, alvocat, aguacate, api, apio, julivert, perejil, alfabrega, albahaca, rucula, canonges, verdura, amanida, ensalada, gingebre, jengibre'],
@@ -103,8 +66,7 @@ function categoria(nom) {
 	return millor[0];
 }
 
-// --- cada tipus amb el seu color, i els productes de sempre amb la seva icona (per afegir-los d'un toc) ---
-const COLOR_CAT = {fruita: '#43a047', carn: '#e0524f', lactics: '#3d8bd9', embotit: '#d9628f', forn: '#d99a2b', rebost: '#a8743f', begudes: '#1fa9b8', congelats: '#5b9fe0', neteja: '#8c68d6', higiene: '#1e9e8f', altres: '#8a8079'};
+// --- els productes de sempre, amb la seva icona (per afegir-los d'un toc) ---
 // [tipus, [nom, icona, altres maneres de dir-ho (castellà, singular...)]]
 const PRODUCTES = [
 	['fruita', [['Plàtans', '🍌', 'platan, platano, banana'], ['Pomes', '🍎', 'poma, manzana'], ['Taronges', '🍊', 'taronja, naranja'], ['Mandarines', '🍊', 'mandarina'], ['Llimones', '🍋', 'llimona, limon'], ['Maduixes', '🍓', 'maduixa, fresa'], ['Raïm', '🍇', 'uva'], ['Préssecs', '🍑', 'preseg, melocoton'], ['Síndria', '🍉', 'sandia'], ['Meló', '🍈', 'melo, melon'], ['Tomàquets', '🍅', 'tomaquet, tomate'], ['Enciam', '🥬', 'lechuga'], ['Espinacs', '🥬', 'espinac, espinacas'], ['Cebes', '🧅', 'ceba, cebolla'], ['Alls', '🧄', 'all, ajo, gra d all, dent d all'], ['Patates', '🥔', 'patata'], ['Pastanagues', '🥕', 'pastanaga, zanahoria'], ['Pebrots', '🫑', 'pebrot, pimiento, pebrot vermell, pebrot verd'], ['Cogombre', '🥒', 'pepino'], ['Carbassó', '🥒', 'carbasso, calabacin'], ['Carbassa', '🎃', 'calabaza'], ['Porros', '🥬', 'porro, puerro'], ['Bròquil', '🥦', 'brocoli'], ['Coliflor', '🥦', ''], ['Alvocat', '🥑', 'aguacate'], ['Bolets', '🍄', 'bolet, champinon, champinones, xampinyons'], ['Blat de moro', '🌽', 'maiz'], ['Albergínia', '🍆', 'alberginies, berenjena']]],
@@ -130,6 +92,8 @@ function iconaDe(nom, cat) {
 	for (const [p, ic] of ICONA_DE) if (new RegExp(`[ ]${p}(s|es)?[ ]`).test(n)) return ic;
 	return EMOJI_CAT[cat ?? categoria(nom)] ?? '🛒';
 }
+// a la pantalla, la icona de línia del producte (l'emoji només s'envia pel WhatsApp)
+const dib = (nom, cat, mida = 20) => dibuix(iconaDe(nom, cat), mida);
 const CAT_DE = {};
 for (const [cat, ps] of PRODUCTES) for (const [nom, , alt] of ps) for (const p of [nom, ...alt.split(',')].map(normal).filter(Boolean)) CAT_DE[p] = cat;
 // el mateix producte dit de maneres diferents ("Ceba" i "Cebes", "leche" i "Llet") compta com un de sol
@@ -143,7 +107,6 @@ for (const [, ps] of PRODUCTES) for (const [nom, , alt] of ps) for (const p of [
 const formesDe = (n) => [n, n.replace(/ons$/, 'o'), n.replace(/es$/, ''), n.replace(/s$/, ''), n.replace(/ns$/, 'n')];
 const nomProducte = (t) => formesDe(normal(t)).map((x) => BONIC_DE[x]).find(Boolean) ?? majuscula(String(t).trim());
 const catDe = (nom) => CAT_DE[normal(nom)] ?? categoria(nom);
-const colorCat = (cat) => COLOR_CAT[cat] ?? COLOR_CAT.altres;
 
 // un missatge de WhatsApp ("llet, ous i pa") o una llista: una cosa per tros
 function trossos(text) {
@@ -596,23 +559,20 @@ function rapid() {
 }
 const fitxaRapid = (nom, posat) => {
 	const cat = catDe(nom);
-	return `<button type="button" class="fitxa${posat ? ' posat' : ''}" ${posat === undefined ? 'data-rapid' : 'data-rapid-full'}="${esc(nom)}" style="--c:${colorCat(cat)}"><span class="fitxa-ic">${iconaDe(nom, cat)}</span><span>${esc(nom)}</span>${posat ? `<i>${icona('fet', 11)}</i>` : ''}</button>`;
+	return `<button type="button" class="fitxa${posat ? ' posat' : ''}" ${posat === undefined ? 'data-rapid' : `aria-pressed="${posat}" data-rapid-full`}="${esc(nom)}">${posat ? icona('fet', 18) : dib(nom, cat, 18)}${esc(nom)}</button>`;
 };
 // el full amb tots els productes, per tipus: tocar-ne un el posa a la llista (o el treu, si ja hi és)
 function fullRapid() {
 	const hiSon = new Set(pendents().map((c) => canon(c.nom)));
 	return `<h2>Què falta?</h2><p class="full-explica">Toca el que s’hagi acabat. Si ja hi és, el treu.</p>
-	${PRODUCTES.map(([cat, ps]) => `<section class="rapid-cat" style="--c:${colorCat(cat)}"><h3><span>${EMOJI_CAT[cat]}</span>${CATEGORIES.find((c) => c[0] === cat)[1]}</h3><div class="rapids graella">${ps.map(([nom]) => fitxaRapid(nom, hiSon.has(canon(nom)))).join('')}</div></section>`).join('')}`;
+	${PRODUCTES.map(([cat, ps]) => `<section class="rapid-cat"><h3>${CATEGORIES.find((c) => c[0] === cat)[1]}</h3><div class="fitxes">${ps.map(([nom]) => fitxaRapid(nom, hiSon.has(canon(nom)))).join('')}</div></section>`).join('')}`;
 }
 // per a quins plats és una cosa (els àpats del menú que l'han posada)
 const platsDe = (c) => [...new Set(Object.keys(c.fonts ?? {}).map((id) => estat.files[id]?.o).filter((a) => a && !a.esborrat).map((a) => a.nom))];
 function filaCosa(c) {
-	const plats = platsDe(c);
-	const meta = plats.length ? `<small>${icona('plat', 11)} ${esc(plats.join(', '))}</small>` : c.plat ? `<small>${icona('plat', 11)} ${esc(c.plat)}</small>` : '';
-	const q = quantitats(c.quant) ? `<b class="quant">${esc(quantitats(c.quant))}</b>` : '';
-	if (estat.editant)
-		return `<li><div class="cosa"><span class="ic-cosa">${iconaDe(c.nom, c.cat)}</span><span class="nom">${esc(c.nom)}${meta}</span>${q}<button type="button" class="treure" data-treure="${c.id}" aria-label="Treure ${esc(c.nom)}">${icona('paperera', 17)}</button></div></li>`;
-	return `<li><button type="button" class="cosa" data-fet="${c.id}"><span class="check"></span><span class="ic-cosa">${iconaDe(c.nom, c.cat)}</span><span class="nom">${esc(c.nom)}${meta}</span>${q}</button></li>`;
+	const plats = platsDe(c).join(', ') || c.plat;
+	const q = quantitats(c.quant);
+	return `<li class="fila-treu"><span class="ic">${dib(c.nom, c.cat)}</span><span class="nom">${esc(c.nom)}${plats ? `<small>${esc(plats)}</small>` : ''}</span>${q ? `<b class="quant">${esc(q)}</b>` : ''}<button type="button" class="rodo" data-treure="${c.id}" aria-label="Treure ${esc(c.nom)}">${icona('paperera', 18)}</button></li>`;
 }
 // el que els plats d'aquesta setmana fan servir del rebost: per mirar que n'hi hagi (un toc i va a la llista)
 function rebostSetmana() {
@@ -625,66 +585,81 @@ function rebostSetmana() {
 	}
 	return [...noms.values()];
 }
-// la setmana a dalt de tot de Menjar, petita, i el que queda a la nevera
+// la setmana a dalt de Menjar, petita, i el que queda a la nevera
 function blocSetmana() {
 	const nev = nevera();
-	return `<section class="menjar-setmana"><div class="org-cap"><h2>Menú de la setmana</h2><button type="button" class="enllac" data-vista="menu">Obrir</button></div>
-	${graellaMenu(dies(), true)}
-	${nev.length ? `<button type="button" class="ms-nevera" data-vista="menu"><span aria-hidden="true">🧊</span><span>${nev.map((x) => `${esc(x.nom)} <b>×${xifra(x.racions)}</b>`).join(' · ')}</span></button>` : ''}</section>`;
+	return `<section class="sec"><div class="sec-cap"><h2>El menú</h2><button type="button" class="enllac" data-vista="menu">Tota la setmana</button></div>
+	${graellaMenu(dies())}
+	${nev.length ? `<button type="button" class="ms-nevera" data-vista="menu">${icona('tupper', 18)}<span>A la nevera: ${nev.map((x) => `${esc(x.nom)}${x.racions > 1 ? ` ×${xifra(x.racions)}` : ''}`).join(', ')}</span></button>` : ''}</section>`;
 }
 // la llista de la compra en bombolles: tocar-ne una la posa al carro
 function xipCosa(c) {
-	const plats = platsDe(c);
-	const per = plats.length ? plats.join(', ') : c.plat;
+	const per = platsDe(c).join(', ') || c.plat;
 	const q = quantitats(c.quant);
-	return `<button type="button" class="xip-cosa" data-fet="${c.id}"${per ? ` title="Per a: ${esc(per)}"` : ''}><span class="xc-ic">${iconaDe(c.nom, c.cat)}</span>${esc(c.nom)}${q ? `<b>${esc(q)}</b>` : ''}</button>`;
+	return `<button type="button" class="xip-cosa" data-fet="${c.id}"${per ? ` title="Per a: ${esc(per)}"` : ''}>${dib(c.nom, c.cat, 18)}${esc(c.nom)}${q ? `<b>${esc(q)}</b>` : ''}</button>`;
 }
-function vistaLlista() {
-	const p = pendents();
-	const carro = alCarro();
-	const rapids = estat.editant ? [] : rapid();
-	const grups = grupsDe(p);
-	const total = p.length + carro.length;
-	return `${avisInstal·lar()}<header class="titol"><h1>Menjar</h1></header>
-	<form class="afegir" id="form-afegir">
-		<textarea id="text-afegir" name="text" rows="1" placeholder="Què falta? Un pla, un regal… Escriu o parla" enterkeyhint="done" autocomplete="off" autocorrect="on"></textarea>
+// la casella d'apuntar, amb el micro (Menjar i el mode súper)
+const formAfegir = (text) => `<form class="afegir" id="form-afegir">
+		<textarea id="text-afegir" name="text" rows="1" aria-label="Què falta" placeholder="${text}" enterkeyhint="done" autocomplete="off" autocorrect="on"></textarea>
 		<button type="button" class="boto-mic${estat.escoltant ? ' actiu' : ''}" data-mic aria-label="${estat.escoltant ? 'Parar' : 'Dictar'}">${icona('mic', 22)}</button>
 		<button type="submit" aria-label="Afegir">${icona('mes', 22)}</button>
 	</form>
-	<div class="suggeriments" id="suggeriments" hidden></div>
-	${estat.editant ? '' : blocSetmana()}
-	${estat.editant || total ? '' : `<section class="rapid"><h2>${icona('estrella', 13)} D’un toc</h2><div class="rapids">${rapids.map((n) => fitxaRapid(n)).join('')}<button type="button" class="fitxa mes" data-rapid-tot><span class="fitxa-ic">${icona('mes', 22)}</span><span>Tots</span></button></div></section>`}
-	${
-		total
-			? `<div class="barra-llista">
-				<div class="progres"><b>${p.length ? `Falten ${p.length}` : 'Ja ho teniu tot'}</b>${carro.length ? `<span>${carro.length} de ${total} al carro</span>` : ''}<i style="--fet:${total ? (carro.length / total) * 100 : 0}%"></i></div>
-				${p.length ? `<button type="button" class="boto-suau" data-compartir aria-label="Enviar la llista">${icona('compartir', 17)}</button><button type="button" class="boto-suau${estat.editant ? ' actiu' : ''}" data-editar>${estat.editant ? 'Fet' : icona('editar', 17)}</button>` : ''}
-			</div>`
-			: ''
-	}
-	${(() => {
-		const r = estat.editant ? [] : rebostSetmana();
-		return r.length ? `<section class="rebost-setmana"><h2>Per als plats de la setmana, mireu que tingueu</h2><div class="xips">${r.map((n) => `<button type="button" data-rapid="${esc(n)}"><span>${iconaDe(n)}</span>${esc(n)}${icona('mes', 13)}</button>`).join('')}</div><small>Si alguna cosa s’ha acabat, toca-la i va a la llista.</small></section>` : '';
-	})()}
-	${
-		estat.editant
-			? grups.map((g) => `<section class="grup" style="--c:${colorCat(g.id)}"><h2><span class="emoji">${g.emoji}</span>${g.nom}<small>${g.coses.length}</small></h2><ul>${g.coses.map(filaCosa).join('')}</ul></section>`).join('')
-			: grups.map((g) => `<section class="compra-grup" style="--c:${colorCat(g.id)}"><h2><span class="emoji">${g.emoji}</span>${g.nom}<small>${g.coses.length}</small></h2><div class="compra-xips">${g.coses.map(xipCosa).join('')}</div></section>`).join('')
-	}
-	${!p.length && !carro.length ? `<div class="buit"><div class="buit-dibuix">${icona('carro', 34)}</div><b>No falta res</b><p>Escriu a dalt el que s’acabi, o tria què menjareu al <button type="button" class="enllac" data-vista="menu">Menú</button> i els ingredients vindran sols.</p></div>` : ''}
-	${
-		carro.length
-			? `<section class="grup carro"><h2>Al carro<small>${carro.length}</small></h2><ul>${carro
-					.map((c) => `<li><button type="button" class="cosa fet${c.id === estat.ultim ? ' nou' : ''}" data-desfer="${c.id}"><span class="check">${icona('fet', 14)}</span><span class="ic-cosa">${iconaDe(c.nom, c.cat)}</span><span class="nom">${esc(c.nom)}</span>${quantitats(c.quant) ? `<b class="quant">${esc(quantitats(c.quant))}</b>` : ''}</button></li>`)
-					.join('')}</ul>
-				<button type="button" class="boto-gran" data-buidar>${icona('fet', 18)} Ja ho hem comprat</button></section>`
-			: ''
-	}
-	${estat.editant || !total ? '' : `<section class="rapid"><h2>${icona('estrella', 13)} D’un toc</h2><div class="rapids">${rapids.map((n) => fitxaRapid(n)).join('')}<button type="button" class="fitxa mes" data-rapid-tot><span class="fitxa-ic">${icona('mes', 22)}</span><span>Tots</span></button></div></section>`}
-	${estat.editant ? '' : `<section class="org-sec"><div class="org-cap"><h2>A la cuina</h2></div><div class="org-llista">
-		<button type="button" class="org-fila" data-vista="receptes">${icona('recepta', 20)}<span class="org-text"><b>Receptes</b><small>${totes('recepta').length} receptes</small></span>${icona('seguent', 16)}</button>
-	</div></section>`}`;
+	<div class="suggeriments" id="suggeriments" hidden></div>`;
+function vistaLlista() {
+	const p = pendents();
+	const carro = alCarro();
+	const grups = grupsDe(p);
+	const total = p.length + carro.length;
+	const rebost = estat.editant ? [] : rebostSetmana();
+	const ordres = p.length ? `<span class="sec-botons">${estat.editant ? '' : `<button type="button" class="rodo" data-compartir aria-label="Enviar la llista">${icona('compartir', 19)}</button>`}<button type="button" class="${estat.editant ? 'enllac' : 'rodo'}" data-editar aria-label="${estat.editant ? 'Fet' : 'Treure coses de la llista'}">${estat.editant ? 'Fet' : icona('editar', 19)}</button></span>` : '';
+	return `${avisInstal·lar()}
+	${formAfegir('Pa, un pla, un regal…')}
+	<div class="llista-a"><section class="sec compra"><div class="sec-cap"><h2>${p.length ? `Falten ${p.length} ${p.length === 1 ? 'cosa' : 'coses'}` : carro.length ? 'Ja ho teniu tot' : 'La compra'}</h2>${ordres}</div>
+	${estat.editant ? grups.map((g) => `<div class="compra-grup"><h3>${g.nom}</h3><ul class="files">${g.coses.map(filaCosa).join('')}</ul></div>`).join('') : grups.map((g) => `<div class="compra-grup"><h3>${g.nom}</h3><div class="fitxes">${g.coses.map(xipCosa).join('')}</div></div>`).join('')}
+	${!total ? `<div class="buit petit"><span class="buit-raj">${rajola('plans', '', 'primavera').repeat(3)}</span><p>No falta res. Tria què menjareu i els ingredients vindran sols.</p></div>` : ''}
+	${p.length && !estat.editant ? `<button type="button" class="boto-gran" data-vista="super">${icona('carro', 20)} Anar a comprar</button>` : ''}
+	${carro.length && !estat.editant ? `<details class="carro"${p.length ? '' : ' open'}><summary>${carro.length} al carro${icona('baix', 18)}</summary><div class="fitxes">${carro.map((c) => `<button type="button" class="fitxa posat${c.id === estat.ultim ? ' nou' : ''}" data-desfer="${c.id}" aria-label="${esc(c.nom)}: tornar a la llista">${icona('fet', 18)}${esc(c.nom)}</button>`).join('')}</div></details>
+	<button type="button" class="${p.length ? 'boto-suau ample' : 'boto-gran'}" data-buidar>${icona('fet', 18)} Ja ho hem comprat</button>` : ''}
+	</section></div>
+	${estat.editant ? '' : `<div class="llista-b">${blocSetmana()}
+	${rebost.length ? `<section class="sec"><h2>Mireu que tingueu</h2><p class="sec-text">Els plats de la setmana ho demanen. Si s’ha acabat, toca-ho.</p><div class="fitxes">${rebost.map((n) => fitxaRapid(n)).join('')}</div></section>` : ''}
+	<section class="sec"><h2>D’un toc</h2><div class="fitxes">${rapid().map((n) => fitxaRapid(n)).join('')}<button type="button" class="fitxa tots" data-rapid-tot>${icona('mes', 18)}Tots</button></div></section>
+	<section class="sec"><button type="button" class="fila-gran" data-vista="receptes"><span class="ic">${icona('recepta', 22)}</span><span class="fila-text"><b>Receptes</b><small>${totes('recepta').length} plats vostres</small></span>${icona('seguent', 18)}</button></section></div>`}`;
 }
+
+// --- el mode súper: només la llista, gran, per anar-la tatxant amb una mà. La pantalla no s'apaga ---
+function vistaSuper() {
+	const p = pendents();
+	const carro = alCarro();
+	const total = p.length + carro.length;
+	const fila = (c) => {
+		const plats = platsDe(c).join(', ') || c.plat;
+		const q = quantitats(c.quant);
+		return `<li><button type="button" class="sup-fila${c.fet ? ' fet' : ''}${c.id === estat.ultim ? ' nou' : ''}" ${c.fet ? 'data-desfer' : 'data-fet'}="${c.id}" aria-pressed="${!!c.fet}"><span class="check">${icona('fet', 18)}</span><span class="nom">${esc(c.nom)}${plats && !c.fet ? `<small>Per a ${esc(plats.toLowerCase())}</small>` : ''}</span>${q ? `<b>${esc(q)}</b>` : ''}</button></li>`;
+	};
+	const grups = grupsDe([...p, ...carro]).map((g) => ({...g, falten: g.coses.filter((c) => !c.fet).length}));
+	const obert = grups.filter((g) => g.falten).map((g) => `<section class="sup-grup"><h2>${g.nom}</h2><ul>${[...g.coses].sort((a, b) => !!a.fet - !!b.fet).map(fila).join('')}</ul></section>`).join('');
+	const fets = grups.filter((g) => !g.falten).map((g) => `<details class="sup-tancat"><summary>${icona('fet', 18)}<span>${g.nom}</span><small>${g.coses.length}</small></summary><ul>${g.coses.map(fila).join('')}</ul></details>`).join('');
+	return `<header class="sup-cap"><button type="button" class="rodo" data-vista="llista" aria-label="Sortir del mode súper">${icona('tancar', 22)}</button><h1>${p.length ? `Falten ${p.length}` : total ? 'Ja ho teniu tot' : 'No falta res'}</h1><span>${carro.length ? `${carro.length} de ${total}` : ''}</span><i style="--fet:${total ? carro.length / total : 1}"></i></header>
+	${!p.length ? `<div class="sup-final"><span>${rajola('fet', '', 'estiu').repeat(3)}</span><p>${total ? 'Cap a casa.' : 'La llista és buida.'}</p></div>` : ''}
+	${obert}${fets}
+	${formAfegir('T’has deixat alguna cosa?')}
+	${carro.length ? `<button type="button" class="${p.length ? 'boto-suau ample' : 'boto-gran'}" data-buidar>${p.length ? `Acabar i deixar ${p.length === 1 ? 'el que falta' : `els ${p.length} que falten`} per a un altre dia` : 'Ja ho hem comprat'}</button>` : ''}`;
+}
+let despert = null;
+async function pantallaEncesa(si) {
+	if (!si) return despert?.release?.(), (despert = null);
+	if (despert || !navigator.wakeLock || document.hidden) return;
+	despert = {};
+	try {
+		despert = await navigator.wakeLock.request('screen');
+		despert.addEventListener('release', () => (despert = null));
+		if (estat.vista !== 'super') pantallaEncesa(false);
+	} catch {
+		despert = null;
+	}
+}
+document.addEventListener('visibilitychange', () => pantallaEncesa(estat.vista === 'super' && !document.hidden));
 
 // --- el menú: els propers set dies; cada plat posa els seus ingredients a la llista ---
 const NOMS_DIES = ['Diumenge', 'Dilluns', 'Dimarts', 'Dimecres', 'Dijous', 'Divendres', 'Dissabte'];
@@ -733,7 +708,7 @@ function filaApat(a) {
 	const per = perDe(a);
 	const quins = per.length === PERSONES.length ? '' : per.map((q) => av(q)).join('');
 	const proposta = a.estat === 'proposta';
-	return `<div class="plat${proposta ? ' proposta' : ''}"><span class="plat-tipus">${ICONA_TIPUS[a.tipus ?? (a.recepta ? 'recepta' : 'fet')]}</span><span class="plat-nom">${esc(a.nom)}${proposta ? '<small class="proposta-xip">Proposta</small>' : ''}${a.tuppers ? `<small>+${a.tuppers} 🥡 per a després</small>` : ''}</span>${quins ? `<span class="plat-per" title="Només per a ${per.join(' i ')}">${quins}</span>` : ''}${proposta ? `<button type="button" class="accepta-pla" data-accepta-apat="${a.id}">Acceptar</button>` : ''}<button type="button" data-treure-apat="${a.id}" aria-label="Treure ${esc(a.nom)}">${icona('tancar', 15)}</button></div>`;
+	return `<div class="plat${proposta ? ' proposta' : ''}"><span class="plat-tipus">${ICONA_TIPUS[a.tipus ?? (a.recepta ? 'recepta' : 'fet')]}</span><span class="plat-nom">${esc(a.nom)}${proposta ? '<small class="proposta-xip">Proposta</small>' : ''}${a.tuppers ? `<small>${a.tuppers} ${a.tuppers === 1 ? 'tupper' : 'tuppers'} per a després</small>` : ''}</span>${quins ? `<span class="plat-per" title="Només per a ${per.join(' i ')}">${quins}</span>` : ''}${proposta ? `<button type="button" class="accepta-pla" data-accepta-apat="${a.id}">Acceptar</button>` : ''}<button type="button" data-treure-apat="${a.id}" aria-label="Treure ${esc(a.nom)}">${icona('tancar', 15)}</button></div>`;
 }
 // --- dictar a la llista: el reconeixement de veu del mateix navegador (gratis, sense enviar res a ningú més que al
 // servei de veu del sistema). El que es diu s'escriu a la caixa i s'afegeix sol, i "i" fa de coma ("llet, ous i pa")
@@ -824,7 +799,7 @@ const salutacio = () => {
 // A baix només hi ha aquests dos botons; cada pantalla de dins porta una fletxa per tornar a la seva portada.
 // (reforma del 30/11/2026) A baix hi ha quatre pestanyes: Avui, Compra, Calendari i Més. El que és dins de Més torna a Més.
 // (09/12/2026) Nosaltres, Organitzar, Menjar i Més: el que és dins d'una pestanya torna a la seva portada
-const MON_DE = {calendari: 'organitzar', regals: 'organitzar', plans: 'organitzar', menu: 'llista', receptes: 'llista', drecera: 'mes', siono: 'inici', sobre: 'inici', pregunta: 'inici'};
+const MON_DE = {super: 'llista', terra: 'inici', calendari: 'organitzar', regals: 'organitzar', plans: 'organitzar', menu: 'llista', receptes: 'llista', drecera: 'mes', siono: 'inici', sobre: 'inici', pregunta: 'inici'};
 const NOM_MON = {inici: 'Nosaltres', organitzar: 'Organitzar', llista: 'Menjar', mes: 'Més'};
 const URL_LLAR = 'https://arnausentiscort.github.io/llar/';
 const dataLlarga = () => {
@@ -857,23 +832,36 @@ function quanEs(d) {
 	const n = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(avui.getFullYear(), avui.getMonth(), avui.getDate())) / 864e5);
 	return n <= 0 ? 'Avui' : n === 1 ? 'Demà' : n < 7 ? NOMS_DIES[d.getDay()] : `${d.getDate()} ${MESOS[d.getMonth()]}`;
 }
+const PETITA = (n) => (n <= 0 ? 'Avui' : n === 1 ? 'Demà' : `Falten ${n} dies`);
+const diesFins = (d) => Math.round((iniciDia(diaDe(d)) - iniciDia(diaDe(new Date()))) / 864e5);
+// a sota de la foto, només si hi ha res que valgui la pena: una novetat dels jocs o una data que s'acosta
 function franjaImportant() {
-	const is = importants();
-	if (!is.length) return '';
 	const altre = PERSONES.find((p) => p !== estat.qui);
+	const jocs = JUNT.noves().slice(0, 1); // la que més val la pena: les altres ja es veuen a les rajoles dels jocs
+	const dates = importants().filter((x) => !(x.e.sobre && jocs.some((j) => j.k === 'sobre')));
 	const fila = ({e, titol, esp}) => {
-		const avui = new Date();
-		const n = Math.round((new Date(e.inici.getFullYear(), e.inici.getMonth(), e.inici.getDate()) - new Date(avui.getFullYear(), avui.getMonth(), avui.getDate())) / 864e5);
+		const n = diesFins(e.inici);
 		const idees = esp && normal(titol).includes(normal(altre)) ? regalsDe(altre).length : 0;
-		const detall = esp
-			? [n > 1 ? `falten ${n} dies` : '', idees ? `${idees} ${idees === 1 ? 'idea' : 'idees'} de regal` : ''].filter(Boolean).join(' · ')
-			: e.totDia ? '' : horaDe(e.inici);
-		return `<button type="button" class="nf-fila${esp ? ' especial' : ''}" data-dia-cal="${diaDe(e.inici)}"><b>${esc(quanEs(e.inici))}</b><span>${esc(titol)}${detall ? `<small>${esc(detall)}</small>` : ''}</span>${icona('seguent', 16)}</button>`;
+		const detall = [n < 7 || !esp ? '' : PETITA(n), esp && n < 7 ? PETITA(n) : '', !esp && !e.totDia ? `a les ${horaDe(e.inici)}` : '', idees ? `${idees} ${idees === 1 ? 'idea' : 'idees'} de regal` : ''].filter(Boolean).join(', ');
+		return `<button type="button" class="ve-fila" ${e.sobre ? 'data-vista="sobre"' : `data-dia-cal="${diaDe(e.inici)}"`}><span class="ve-data"><small>${DIES_CURTS[e.inici.getDay()]}</small><b>${e.inici.getDate()}</b></span><span class="fila-text"><b>${esc(titol)}</b>${detall ? `<small>${esc(detall)}</small>` : ''}</span>${icona('seguent', 18)}</button>`;
 	};
-	return `<section class="nf" aria-label="El que ve">${is.map(fila).join('')}</section>`;
+	const tot = [...jocs.map((x) => `<button type="button" class="ve-fila" data-vista="${x.k}"><span class="ve-raj">${rajola(x.k, '', x.k)}</span><span class="fila-text"><b>${esc(x.gran)}</b><small>${esc(x.text)}</small></span>${icona('seguent', 18)}</button>`), ...dates.map(fila)].slice(0, 3);
+	return tot.length ? `<section class="ve" aria-label="El que ve">${tot.join('')}</section>` : '';
 }
 function vistaNosaltres() {
-	return REC.vista(JUNT.portada() + franjaImportant());
+	return REC.vista({ve: franjaImportant(), jocs: JUNT.peces(), terra: CASA.peuTerra()});
+}
+// la propera ocasió per regalar: Reis o l'aniversari, si surt al calendari
+function ocasio(q) {
+	const a = new Date();
+	const c = [{nom: 'per Reis', es: 'és Reis', d: new Date(a.getFullYear() + (a.getMonth() || a.getDate() > 6 ? 1 : 0), 0, 6)}];
+	if (q !== JUNTS) {
+		const re = new RegExp(`(aniversari|cumple)\\w*( de la| del| de l| de)? ${normal(q)}`);
+		for (const e of totsEvents()) if (e.fi > a && re.test(normal(e.nom ?? e.titol).replace(/['’]/g, ' '))) c.push({nom: q === estat.qui ? 'pel teu aniversari' : 'pel seu aniversari', es: q === estat.qui ? 'fas anys' : 'fa anys', d: e.inici});
+	}
+	const x = c.sort((p, r) => p.d - r.d)[0];
+	const n = diesFins(x.d);
+	return n > 60 ? '' : n > 1 ? `Falten ${n} dies ${x.nom}` : `${n ? 'Demà' : 'Avui'} ${x.es}`;
 }
 function vistaOrganitzar() {
 	const evs = totsEvents();
@@ -882,55 +870,54 @@ function vistaOrganitzar() {
 	const setmana = ds
 		.map((d) => {
 			const ps = delDia(evs, d.dia).filter(esPla);
-			return `<button type="button" class="org-dia${d.avui ? ' avui' : ''}" data-dia-cal="${d.dia}" aria-label="${esc(d.nom)}: ${ps.length ? `${ps.length} ${ps.length === 1 ? 'pla' : 'plans'}` : 'res'}"><small>${DIES_CURTS[new Date(`${d.dia}T12:00`).getDay()]}</small><b>${d.num}</b><span>${ps.slice(0, 3).map((e) => `<i style="--c:${e.color}"></i>`).join('')}</span></button>`;
+			return `<button type="button" class="org-dia${d.avui ? ' avui' : ''}" data-dia-cal="${d.dia}" aria-label="${esc(d.nom)} ${d.num}: ${ps.length ? `${ps.length} ${ps.length === 1 ? 'pla' : 'plans'}` : 'res'}"><small>${DIES_CURTS[new Date(`${d.dia}T12:00`).getDay()]}</small><b>${d.num}</b><span>${ps.slice(0, 3).map((e) => `<i class="p-${persCal(e)}"></i>`).join('')}</span></button>`;
 		})
 		.join('');
+	// el que ve, dia per dia; el que dura uns quants dies surt un sol cop
 	const vistos = new Set();
-	const propers = [];
-	for (const d of ds)
-		for (const e of delDia(evs, d.dia).filter(esPla)) {
-			const k = `${e.titol}|${e.inici}`;
-			if (vistos.has(k) || propers.length >= 5) continue;
-			vistos.add(k);
-			propers.push({d, e});
-		}
-	const filaPla = ({d, e}) =>
-		`<button type="button" class="org-fila" data-dia-cal="${d.dia}"><span class="org-quan" style="--c:${e.color}"><i></i><b>${esc(d.nom)}</b><small>${etiquetaHora(e, 'tot el dia')}</small></span><span class="org-text"><b>${esc(e.nom || e.titol)}</b>${quiVa(e) ? `<small>${esc(quiVa(e).slice(3))}</small>` : ''}</span>${icona('seguent', 16)}</button>`;
-	const senseCal = !calendaris().length;
+	let n = 0;
+	const agenda = ds
+		.map((d) => {
+			const seus = delDia(evs, d.dia).filter((e) => esPla(e) && !vistos.has(claudEv(e)) && n < 7 && (vistos.add(claudEv(e)), ++n));
+			return seus.length ? `<div class="ag-dia"><h3>${d.nom}</h3>${seus.map((e) => filaCal(e, d.dia)).join('')}</div>` : '';
+		})
+		.join('');
 	const altre = PERSONES.find((p) => p !== estat.qui);
 	const filaRegals = (p) => {
 		const ll = regalsDe(p);
-		const nom = p === estat.qui ? 'Els teus' : p === JUNTS ? 'Per a casa' : `Per a ${articleDe(p)}${p}`;
-		const ic = p === JUNTS ? `<span class="av av-junts">${icona('casa', 14)}</span>` : av(p);
-		const detall = ll.length ? ll.slice(0, 2).map((g) => g.nom).join(', ') + (ll.length > 2 ? ` i ${ll.length - 2} més` : '') : 'Cap idea encara';
-		return `<button type="button" class="org-fila" data-vista="regals" data-per="${p}">${ic}<span class="org-text"><b>${esc(nom)}</b><small>${esc(detall)}</small></span>${icona('seguent', 16)}</button>`;
+		const comprats = p === altre ? ll.filter((g) => g.comprat).length : 0;
+		const nom = p === estat.qui ? 'El que vols tu' : p === JUNTS ? 'Per a casa' : `Per a ${articleDe(p)}${p}`;
+		const detall = !ll.length ? 'Cap idea encara' : comprats ? `${comprats} de ${ll.length} ja tenen qui els compri` : `${ll.length} ${ll.length === 1 ? 'idea' : 'idees'}`;
+		return `<button type="button" class="fila-gran" data-vista="regals" data-per="${p}">${avatar(p)}<span class="fila-text"><b>${esc(nom)}</b><small>${esc(detall)}</small></span>${icona('seguent', 18)}</button>`;
 	};
 	const plans = totes('idea-pla').filter((p) => !p.fet).sort((a, b) => (b.quan ?? '').localeCompare(a.quan ?? ''));
-	return `<header class="titol titol-amb-boto"><h1>Organitzar</h1><button type="button" class="boto-suau" data-apunta="">${icona('mes', 16)} Apuntar</button></header>
-	<section class="org-sec">
-		<div class="org-cap"><h2>Aquesta setmana</h2><button type="button" class="enllac" data-vista="calendari">Veure el mes</button></div>
+	const quan = ocasio(altre);
+	return `<section class="sec">
 		<div class="org-setmana">${setmana}</div>
-		${propers.length ? `<div class="org-llista">${propers.map(filaPla).join('')}</div>` : '<p class="org-buit">Cap pla aquesta setmana.</p>'}
-		${senseCal ? `<button type="button" class="enllac org-connecta" data-perfil>Connecta el Google Calendar de cadascú</button>` : ''}
+		${agenda || '<p class="sec-text">Cap pla aquesta setmana. Potser toca fer-ne un.</p>'}
+		<div class="dos-botons"><button type="button" class="boto-suau" data-apunta="">${icona('mes', 18)} Apuntar</button><button type="button" class="boto-suau" data-vista="calendari">${icona('menu', 18)} Tot el mes</button></div>
+		${calendaris().length ? '' : `<button type="button" class="enllac" data-perfil>Connecta el Google Calendar de cadascú</button>`}
 	</section>
-	<section class="org-sec">
-		<div class="org-cap"><h2>Regals</h2></div>
-		<div class="org-llista">${[altre, estat.qui, JUNTS].map(filaRegals).join('')}</div>
+	<section class="sec">
+		<div class="sec-cap"><h2>Regals</h2>${quan ? `<span class="sec-nota">${esc(quan)}</span>` : ''}</div>
+		${[altre, estat.qui, JUNTS].map(filaRegals).join('')}
 	</section>
-	<section class="org-sec">
-		<div class="org-cap"><h2>Plans per fer</h2><button type="button" class="enllac" data-vista="plans">${plans.length ? 'Veure-ho tot' : 'Apuntar-ne un'}</button></div>
-		${plans.length ? `<div class="org-llista">${plans.slice(0, 3).map((p) => `<button type="button" class="org-fila" data-vista="plans">${av(p.qui)}<span class="org-text"><b>${esc(p.text)}</b></span>${icona('seguent', 16)}</button>`).join('')}</div>` : '<p class="org-buit">Una escapada, un restaurant, una excursió: el que voleu fer algun dia.</p>'}
+	<section class="sec">
+		<div class="sec-cap"><h2>Per fer algun dia</h2><button type="button" class="enllac" data-vista="plans">${plans.length ? 'Tots' : 'Apuntar-ne un'}</button></div>
+		${plans.length ? `<ul class="algun-dia">${plans.slice(0, 4).map((p) => `<li><button type="button" data-vista="plans"><i class="p-${persCal({qui: p.qui})}"></i>${esc(p.text)}</button></li>`).join('')}</ul>` : '<p class="sec-text">Una escapada, un restaurant, una excursió.</p>'}
+		<button type="button" class="ve-fila" data-vista="siono"><span class="ve-raj">${rajola('siono', '', 'siono')}</span><span class="fila-text"><b>Us ve de gust?</b><small>Trieu-ne un amb «Sí o no»</small></span>${icona('seguent', 18)}</button>
 	</section>`;
 }
+const avatar = (q) => (q === JUNTS ? `<span class="av av-junts">${icona('casa', 16)}</span>` : av(q));
 function vistaPlans() {
 	const ps = totes('idea-pla');
 	const per = ps.filter((p) => !p.fet).sort((a, b) => (b.quan ?? '').localeCompare(a.quan ?? ''));
 	const fets = ps.filter((p) => p.fet).sort((a, b) => (b.fetQuan ?? '').localeCompare(a.fetQuan ?? ''));
-	const fila = (p) => `<li class="pla-fila${p.fet ? ' fet' : ''}"><button type="button" class="pla-check" data-pla-fet="${p.id}" aria-label="${p.fet ? 'Encara no' : 'Fet'}">${p.fet ? icona('fet', 14) : ''}</button><span><b>${esc(p.text)}</b><small>${av(p.qui)}${p.fet ? 'fet' : 'idea'} ${p.qui === estat.qui ? 'teva' : `de ${articleDe(p.qui)}${esc(p.qui)}`}</small></span>${p.fet ? `<button type="button" class="boto-suau pla-rec" data-pla-record="${p.id}">Fotos</button>` : `<button type="button" class="pla-treure" data-pla-treure="${p.id}" aria-label="Treure">${icona('tancar', 14)}</button>`}</li>`;
-	return `<header class="titol"><h1>Plans a fer</h1><p>El que voleu fer algun dia: una escapada, un restaurant, una excursió. Quan el feu, marqueu-lo i penjeu-ne les fotos.</p></header>
-	<form class="afegir" id="form-pla"><textarea id="text-pla" name="text" rows="1" placeholder="Un pla: anar a veure les aurores, el ramen de Gràcia…" enterkeyhint="done" autocomplete="off"></textarea><button type="submit" aria-label="Afegir">${icona('mes', 22)}</button></form>
-	${per.length ? `<ul class="plans-llista">${per.map(fila).join('')}</ul>` : '<p class="ns-res">Encara no n’hi ha cap. Apunteu el primer!</p>'}
-	${fets.length ? `<h2 class="inici-sec">Fets</h2><ul class="plans-llista">${fets.map(fila).join('')}</ul>` : ''}`;
+	const fila = (p) => `<li class="pla-fila${p.fet ? ' fet' : ''}"><button type="button" class="check" data-pla-fet="${p.id}" aria-pressed="${!!p.fet}" aria-label="${esc(p.text)}: ${p.fet ? 'encara no' : 'fet'}">${icona('fet', 16)}</button><span class="fila-text"><b>${esc(p.text)}</b><small>${p.qui === estat.qui ? 'Idea teva' : `Idea ${p.qui === 'Núria' ? 'de la Núria' : `de l’${esc(p.qui)}`}`}</small></span>${p.fet ? `<button type="button" class="boto-suau" data-pla-record="${p.id}">${icona('camera', 18)} Fotos</button>` : `<button type="button" class="rodo" data-pla-treure="${p.id}" aria-label="Treure ${esc(p.text)}">${icona('tancar', 18)}</button>`}</li>`;
+	return `<header class="titol"><h1>Per fer algun dia</h1><p>Quan ho feu, marqueu-ho i pengeu-ne les fotos.</p></header>
+	<form class="afegir" id="form-pla"><textarea id="text-pla" name="text" rows="1" aria-label="Un pla" placeholder="El ramen de Gràcia, veure aurores…" enterkeyhint="done" autocomplete="off"></textarea><button type="submit" aria-label="Afegir">${icona('mes', 22)}</button></form>
+	${per.length ? `<ul class="files">${per.map(fila).join('')}</ul>` : '<p class="sec-text">Encara no n’hi ha cap. Apunteu el primer.</p>'}
+	${fets.length ? `<h2 class="sub">Fets</h2><ul class="files">${fets.map(fila).join('')}</ul>` : ''}`;
 }
 
 
@@ -957,7 +944,7 @@ const DIES_CURTS = ['dg', 'dl', 'dt', 'dc', 'dj', 'dv', 'ds'];
 function quiMenja(seus, fora) {
 	return PERSONES.map((p) => {
 		const f = fora.find((x) => x.qui === p);
-		return {qui: p, fora: f ? (f.e.partit ? `⚽ ${horaDe(f.e.inici)}` : f.e.nom ?? f.e.titol) : null, plats: f ? [] : seus.filter((a) => perDe(a).includes(p))};
+		return {qui: p, fora: f ? (f.e.partit ? `Partit, ${horaDe(f.e.inici)}` : f.e.nom ?? f.e.titol) : null, plats: f ? [] : seus.filter((a) => perDe(a).includes(p))};
 	});
 }
 // un emoji per plat i per lloc: la setmana s'entén d'un cop d'ull
@@ -971,69 +958,64 @@ function emojiPlat(a) {
 	if (/amanida/.test(n)) return '🥗';
 	return EMOJI_TIPUS[tipusPlat(a)?.[0]] ?? '🍽️';
 }
-function emojiLloc(text) {
-	const n = normal(text ?? '');
-	if (/^⚽/.test(text ?? '')) return '';
-	if (/oficina|feina|treball|\bofi\b/.test(n)) return '🏢 ';
-	if (/casa d|mare|pare|avi|iaia/.test(n)) return '🏠 ';
-	return '🥂 ';
+// el menú de la setmana: dia, dinar i sopar. El petit (Menjar) és una graella; el sencer, dia per dia amb tot el nom
+function apatsDe(d, m, apats, evs) {
+	const seus = apats.filter((a) => a.dia === d.dia && momentDe(a) === m);
+	const fora = foraDeCasa(evs, d.dia).filter((x) => x.apat === m);
+	const linies = quiMenja(seus, fora);
+	const igual = !fora.length && linies.every((l) => l.plats.map((a) => a.id).join() === linies[0].plats.map((a) => a.id).join());
+	return {seus, fora, linies, igual, ningu: fora.length === PERSONES.length};
 }
-const ambEmoji = (a) => `${emojiPlat(a)} ${a.nom}${a.tipus === 'tupper' ? ' 🥡' : ''}`;
-// el menú: una fila per dia (els pròxims set), amb el dinar i el sopar al costat. Tranquil: el tipus de plat en text petit,
-// i la persona només quan és per a un sol
-function graellaMenu(ds, compacta) {
+const obreApat = (d, m, x) => (x.seus.length || x.ningu ? `data-apat-veu="${d.dia}" data-moment="${m}"` : `data-obrir-dia="${d.dia}" data-moment="${m}"`);
+const nomPlats = (ps) => ps.map((a) => a.nom).join(', ');
+const diuApat = (d, m, x) => `${d.nom}, ${m}: ${x.igual ? nomPlats(x.seus) || 'triar' : x.linies.map((l) => `${l.qui}, ${l.fora ?? (nomPlats(l.plats) || 'res')}`).join('. ')}`;
+function graellaMenu(ds) {
 	const apats = totes('apat');
 	const evs = totsEvents();
-	const nev = nevera();
 	const cela = (d, m) => {
-		const seus = apats.filter((a) => a.dia === d.dia && momentDe(a) === m);
-		const fora = foraDeCasa(evs, d.dia).filter((x) => x.apat === m);
-		const ningu = fora.length === PERSONES.length;
-		const onEs = (x) => `${x.qui} · ${x.e.partit ? '⚽' : emojiLloc(x.e.nom ?? x.e.titol) + (x.e.nom ?? x.e.titol)}`;
-		if (!seus.length) {
-			const tupper = !ningu && nev.find((x) => (x.des ?? '') <= d.dia);
-			if (ningu) return `<button type="button" class="mc mc-buit fora" data-dia-cal="${d.dia}">${fora.map((x) => `<span>${esc(onEs(x))}</span>`).join('')}</button>`;
-			return `<div class="mc mc-buit"><button type="button" data-obrir-dia="${d.dia}" data-moment="${m}" aria-label="Afegir">${icona('mes', 14)}${compacta ? '' : ' Afegir'}</button>${tupper && !compacta ? `<button type="button" class="mc-tupper" data-de-nevera="${tupper.id}" data-dia="${d.dia}" data-moment="${m}">${esc(tupper.nom)}?</button>` : ''}${fora.length ? `<small>${esc(onEs(fora[0]))}</small>` : ''}</div>`;
-		}
-		// cadascú menja una cosa o algú és fora: una línia per persona («A Macarrons · N Oficina»)
-		const linies = quiMenja(seus, fora);
-		const igual = !fora.length && linies.every((l) => l.plats.map((a) => a.id).join() === linies[0].plats.map((a) => a.id).join());
-		if (!igual) {
-			return `<button type="button" class="mc mc-per" data-dia-cal="${d.dia}" aria-label="${esc(linies.map((l) => `${l.qui}: ${l.fora ?? (l.plats.map((a) => a.nom).join(', ') || 'res')}`).join('. '))}">
-			${linies.map((l) => `<span class="mc-p"><i>${l.qui[0]}</i><span${l.fora ? ' class="mc-fora"' : ''}>${esc(l.fora ? emojiLloc(l.fora) + l.fora : l.plats.map(ambEmoji).join(', ') || '—')}</span></span>`).join('')}
-		</button>`;
-		}
-		const per = perDe(seus[0]);
-		return `<button type="button" class="mc" data-dia-cal="${d.dia}">
-			${per.length === 1 ? `<small>Només ${esc(per[0])}</small>` : ''}
-			<b>${esc(seus.slice(0, 3).map(ambEmoji).join(', '))}</b>${seus.length > 3 ? `<em>+${seus.length - 3}</em>` : ''}
-		</button>`;
+		const x = apatsDe(d, m, apats, evs);
+		const cos = !x.seus.length && !x.fora.length ? icona('mes', 18)
+			: x.igual ? esc(nomPlats(x.seus))
+			: x.ningu ? `<em>${esc([...new Set(x.linies.map((l) => l.fora))].join(', '))}</em>`
+			: x.linies.map((l) => `<span class="mc-p"><i class="p-${persCal({qui: l.qui})}">${l.qui[0]}</i>${l.fora ? `<em>${esc(l.fora)}</em>` : esc(nomPlats(l.plats)) || '<em>res</em>'}</span>`).join('');
+		return `<button type="button" class="mc${x.seus.length || x.fora.length ? '' : ' mc-buit'}" ${obreApat(d, m, x)} aria-label="${esc(diuApat(d, m, x))}">${cos}</button>`;
 	};
-	return `<div class="menu-cap"><span></span><span>☀️ Dinar</span><span>🌙 Sopar</span></div>
-	<div class="menu-dies${compacta ? ' menu-compacte' : ''}">${ds
-		.map((d) => {
-			const dt = new Date(`${d.dia}T12:00`);
-			const finde = [0, 6].includes(dt.getDay());
-			return `<div class="md${d.avui ? ' avui' : ''}${finde ? ' finde' : ''}">
-				<div class="md-dia"><span>${d.avui ? 'avui' : DIES_CURTS[dt.getDay()]}</span><b>${d.num}</b></div>
-				${cela(d, 'dinar')}${cela(d, 'sopar')}
-			</div>`;
-		})
+	return `<div class="menu"><div class="menu-cap"><span></span><span>Dinar</span><span>Sopar</span></div>${ds
+		.map((d) => `<div class="md${d.avui ? ' avui' : ''}"><div class="md-dia"><small>${DIES_CURTS[new Date(`${d.dia}T12:00`).getDay()]}</small><b>${d.num}</b></div>${cela(d, 'dinar')}${cela(d, 'sopar')}</div>`)
 		.join('')}</div>`;
 }
 function vistaMenu() {
 	const ds = dies();
-	const n = totes('apat').filter((a) => ds.some((d) => d.dia === a.dia)).length;
+	const apats = totes('apat');
+	const evs = totsEvents();
+	const n = apats.filter((a) => ds.some((d) => d.dia === a.dia)).length;
 	const nev = nevera();
-	const primer = new Date(`${ds[0].dia}T12:00`);
-	const ultim = new Date(`${ds[ds.length - 1].dia}T12:00`);
-	return `<header class="titol"><h1>Menú</h1><p>${primer.getDate()} ${deMes(primer.getMonth())} – ${ultim.getDate()} ${deMes(ultim.getMonth())}${n ? ` · ${n} ${n === 1 ? 'plat' : 'plats'}` : ''}</p>${n ? `<button type="button" class="enllac titol-enviar" data-enviar="menu">${icona('xat', 15)} Enviar per WhatsApp</button>` : ''}</header>
-	${graellaMenu(ds, false)}
-	<section class="menu-nevera">
-		<h2>A la nevera <small>${nev.length ? `${nev.reduce((t, x) => t + x.racions, 0)} racions` : 'buida'}</small></h2>
-		${nev.length ? `<div class="nevera-xips">${nev.map((x) => `<button type="button" class="nevera-xip" data-nevera="${x.id}">${esc(x.nom)} <small>${xifra(x.racions)}</small></button>`).join('')}</div>` : ''}
-		<form id="form-nevera" class="nevera-afegir"><input name="text" id="text-nevera" placeholder="Hi ha: 2 tuppers de llenties, mig pollastre…" autocomplete="off" enterkeyhint="done"><button type="submit" aria-label="Afegir a la nevera">${icona('mes', 18)}</button></form>
+	const plat = (a) => `<span class="mn-plat">${dibuix(emojiPlat(a), 20)}<span>${esc(a.nom)}${a.tipus === 'tupper' ? '<small>De la nevera</small>' : a.estat === 'proposta' ? '<small>Proposta</small>' : ''}</span></span>`;
+	const fila = (d, m, ic) => {
+		const x = apatsDe(d, m, apats, evs);
+		const tupper = !x.seus.length && !x.ningu && nev.find((t) => (t.des ?? '') <= d.dia);
+		const cos = !x.seus.length && !x.fora.length ? `<span class="mn-buit">Triar ${m === 'dinar' ? 'el dinar' : 'el sopar'}</span>`
+			: x.igual ? `${x.seus.map(plat).join('')}${perDe(x.seus[0]).length === 1 ? `<small>Només ${esc(perDe(x.seus[0])[0])}</small>` : ''}`
+			: x.linies.every((l) => l.fora && l.fora === x.linies[0].fora) ? `<span class="mn-p"><span class="av av-junts"></span><em>${esc(x.linies[0].fora)}</em></span>`
+			: x.linies.map((l) => `<span class="mn-p">${av(l.qui)}${l.fora ? `<em>${esc(l.fora)}</em>` : l.plats.length ? esc(nomPlats(l.plats)) : '<em>Encara res</em>'}</span>`).join('');
+		return `<div class="mn-fila"><button type="button" ${obreApat(d, m, x)} aria-label="${esc(diuApat(d, m, x))}"><span class="mn-ic">${icona(ic, 18)}</span><span class="mn-cos">${cos}</span></button>${tupper ? `<button type="button" class="mn-tupper" data-de-nevera="${tupper.id}" data-dia="${d.dia}" data-moment="${m}">${icona('tupper', 16)} ${esc(tupper.nom)}?</button>` : ''}</div>`;
+	};
+	return `<header class="titol"><h1>El menú</h1></header>
+	${n ? `<button type="button" class="enllac sota-titol" data-enviar="menu">${icona('xat', 18)} Enviar-lo per WhatsApp</button>` : ''}
+	<div class="mn-dies">${ds.map((d) => `<section class="mn-dia${d.avui ? ' avui' : ''}"><h2>${d.nom} <small>${d.num}</small></h2>${fila(d, 'dinar', 'sol')}${fila(d, 'sopar', 'lluna')}</section>`).join('')}</div>
+	<section class="sec nevera">
+		<h2>A la nevera</h2>
+		${nev.length ? `<div class="fitxes">${nev.map((x) => `<button type="button" class="fitxa" data-nevera="${x.id}">${icona('tupper', 18)}${esc(x.nom)}<b>×${xifra(x.racions)}</b></button>`).join('')}</div>` : '<p class="sec-text">Buida. Apunta-hi els tuppers i sortiran quan trieu què menjar.</p>'}
+		<form id="form-nevera" class="afegir"><input name="text" id="text-nevera" aria-label="Què hi ha a la nevera" placeholder="2 tuppers de llenties" autocomplete="off" enterkeyhint="done"><button type="submit" aria-label="Afegir a la nevera">${icona('mes', 22)}</button></form>
 	</section>`;
+}
+// un àpat del menú: el que hi ha, treure'l, acceptar una proposta o posar-hi un altre plat
+function fullApat({dia, moment}) {
+	const x = apatsDe({dia}, moment, totes('apat'), totsEvents());
+	return `<h2>${moment === 'dinar' ? 'Dinar' : 'Sopar'}, ${titolDia(dia).toLowerCase()}</h2>
+	${x.seus.map(filaApat).join('')}
+	${x.fora.map((f) => `<p class="fora-fila">${av(f.qui)}<span>${esc(f.e.nom ?? f.e.titol)}<small>${f.qui === estat.qui ? 'No hi ets' : 'No hi és'}, surt al calendari</small></span></p>`).join('')}
+	<div class="dos-botons"><button type="button" class="boto-suau" data-obrir-dia="${dia}" data-moment="${moment}">${icona('mes', 18)} ${x.seus.length ? 'Un altre plat' : 'Triar un plat'}</button><button type="button" class="boto-suau" data-dia-cal="${dia}">${icona('menu', 18)} El dia</button></div>`;
 }
 // triar què es menja: per a qui, quants tuppers, i d'on surt (la nevera, una cosa ràpida, una recepta o un plat fet)
 function fullPlat(full) {
@@ -1046,7 +1028,7 @@ function fullPlat(full) {
 	const d = new Date(`${dia}T12:00`);
 	const quan = dia === diaDe(new Date()) ? 'avui' : dia === demaDe(diaDe(new Date())) ? 'demà' : `${NOMS_DIES[d.getDay()].toLowerCase()} ${d.getDate()}`;
 	const fila = (r) =>
-		`<li data-nom="${esc(normal(`${r.nom} ${ingredientsDe(r).map((i) => i.nom).join(' ')}`))}"><button type="button" data-apat="${r.id}"><b>${esc(r.nom)}</b><small>${iconesRecepta(r)} ${esc(resumIngredients(r))}</small></button></li>`;
+		`<li data-nom="${esc(normal(`${r.nom} ${ingredientsDe(r).map((i) => i.nom).join(' ')}`))}"><button type="button" data-apat="${r.id}"><b>${esc(r.nom)}</b><small>${esc(resumIngredients(r))}</small></button></li>`;
 	return `<h2>Què menjareu ${quan}?</h2>
 	<div class="plat-opcions">
 		<div class="segment">${MOMENTS.map(([m, ic, nom]) => `<button type="button" data-plat-moment="${m}" aria-pressed="${m === moment}">${ic} ${nom}</button>`).join('')}</div>
@@ -1094,21 +1076,28 @@ const resumIngredients = (r) => {
 	const i = perComprar(r);
 	return i.slice(0, 3).map(textIngredient).join(' · ') + (i.length > 3 ? ` +${i.length - 3}` : '') || 'Tot del rebost';
 };
-// les icones dels ingredients (els que es compren), com una tira
-const iconesRecepta = (r) => perComprar(r).slice(0, 5).map((i) => iconaDe(i.nom)).join('');
+// quan el vau menjar per última vegada, en paraules ("fa 3 setmanes")
+function ultimCop(id) {
+	const avui = diaDe(new Date());
+	const d = totes('apat').filter((a) => a.recepta === id && a.dia <= avui).map((a) => a.dia).sort().at(-1);
+	if (!d) return '';
+	const n = -diesFins(new Date(`${d}T12:00`));
+	return n === 0 ? 'avui' : n === 1 ? 'ahir' : n < 14 ? `fa ${n} dies` : n < 60 ? `fa ${Math.round(n / 7)} setmanes` : `fa ${Math.round(n / 30)} mesos`;
+}
 function vistaReceptes() {
 	const rs = receptesOrdenades();
-	return `<header class="titol"><h1>Receptes</h1><p>Els vostres plats amb els seus ingredients. Toca’n un per canviar-lo o posar-lo a la llista.</p></header>
+	return `<header class="titol"><h1>Receptes</h1></header>
 	<div class="eines-receptes">
-		<label class="cerca">${icona('cerca', 17)}<input type="search" id="cerca-receptes" placeholder="Cercar" autocomplete="off"></label>
-		<button type="button" class="boto-principal" data-recepta="">${icona('mes', 17)} Nova</button>
+		<label class="cerca">${icona('cerca', 20)}<input type="search" id="cerca-receptes" aria-label="Cercar una recepta" placeholder="Plat o ingredient" autocomplete="off"></label>
+		<button type="button" class="boto-suau" data-recepta="">${icona('mes', 18)} Nova</button>
 	</div>
-	<ul class="receptes">${rs
-		.map(
-			(r) =>
-				`<li data-nom="${esc(normal(`${r.nom} ${ingredientsDe(r).map((i) => i.nom).join(' ')}`))}"><button type="button" class="recepta" data-recepta="${r.id}"><span class="recepta-tipus">${tipusPlat({nom: r.nom, recepta: r.id})?.[1] ?? 'Altres'}</span><span class="recepta-text"><b>${esc(r.nom)}</b><small>${esc(resumIngredients(r))}</small></span><span class="recepta-icones">${iconesRecepta(r)}</span></button></li>`,
-		)
+	<ul class="files receptes">${rs
+		.map((r) => {
+			const quan = ultimCop(r.id);
+			return `<li data-nom="${esc(normal(`${r.nom} ${ingredientsDe(r).map((i) => i.nom).join(' ')}`))}"><button type="button" class="recepta" data-recepta="${r.id}"><span class="ic">${dibuix(emojiPlat({nom: r.nom, recepta: r.id}), 24)}</span><span class="fila-text"><b>${esc(r.nom)}</b><small>${esc(resumIngredients(r))}</small></span>${quan ? `<span class="recepta-quan">${quan}</span>` : ''}</button></li>`;
+		})
 		.join('')}</ul>
+	${rs.length ? '' : '<p class="sec-text">Encara no n’hi ha cap. Comenceu per la que feu cada setmana.</p>'}
 	<p class="buit-cerca" hidden>Cap recepta amb aquest nom.</p>`;
 }
 
@@ -1218,7 +1207,7 @@ function filaRegal(g) {
 	const meu = g.per === estat.qui;
 	const marques = [
 		g.nota ? `<small class="nota">${esc(g.nota)}</small>` : '',
-		g.secret ? `<small class="secret">${icona('secret', 12)} Idea teva: ${articleDe(g.per)}${esc(g.per)} no la veu</small>` : '',
+		g.secret ? `<small class="secret">${icona('secret', 15)} ${majuscula(articleDe(g.per))}${esc(g.per)} no la veu</small>` : '',
 		!g.secret && g.qui !== g.per && g.qui !== estat.qui ? `<small>L’ha apuntat ${articleDe(g.qui)}${esc(g.qui)}</small>` : '',
 	].join('');
 	const enllac = g.enllac ? `<a class="regal-enllac" href="${esc(g.enllac)}" target="_blank" rel="noopener" aria-label="Obrir l’enllaç">${icona('enllac', 16)}</a>` : '';
@@ -1229,7 +1218,7 @@ function filaRegal(g) {
 				? `<button type="button" class="regal-compro fet" data-no-compro="${g.id}">${icona('fet', 14)} El compres tu</button>`
 				: `<span class="regal-compro altre">${av(g.comprat.qui)} El compra ${articleDe(g.comprat.qui)}${esc(g.comprat.qui)}</span>`
 			: `<button type="button" class="regal-compro" data-compro="${g.id}">El compro jo</button>`;
-	return `<li class="regal${g.comprat && !meu ? ' comprat' : ''}"><button type="button" class="regal-cos" data-regal="${g.id}"><span class="ic-regal">${iconaRegal(g.nom)}</span><span class="regal-text"><b>${esc(g.nom)}</b>${marques}</span></button>${enllac}${compra}</li>`;
+	return `<li class="regal${g.comprat && !meu ? ' comprat' : ''}"><button type="button" class="regal-cos" data-regal="${g.id}"><span class="ic">${dibuix(iconaRegal(g.nom), 24)}</span><span class="regal-text"><b>${esc(g.nom)}</b>${marques}</span></button>${enllac}${compra}</li>`;
 }
 function vistaRegals() {
 	const per = perRegals();
@@ -1238,25 +1227,26 @@ function vistaRegals() {
 	const comprats = llista.filter((g) => g.comprat).length;
 	const junts = per === JUNTS;
 	const aqui = junts ? 'els dos' : `${articleDe(per)}${per}`;
-	return `<header class="titol"><h1>Regals</h1><p>${junts ? 'El que us faria il·lusió als dos, per a casa. Ho veieu tots dos; qui el compra ho marca.' : meu ? 'El que t’agradaria. Qui te’l compra ho marca i tu no ho veus: així és sorpresa.' : `El que vol ${aqui}, i les teves idees. Marca el que li compres: ${aqui} no ho veurà.`}</p></header>
-	<div class="per-qui">${PERSONES.map((p) => `<button type="button" data-per="${p}" aria-pressed="${p === per}">${av(p)}${p === estat.qui ? 'Els meus' : `Per a ${articleDe(p)}${p}`}</button>`).join('')}<button type="button" data-per="${JUNTS}" aria-pressed="${junts}"><span class="av av-junts">${icona('casa', 14)}</span>Dels dos</button></div>
+	return `<header class="titol"><h1>Regals</h1></header>
+	<div class="segment per-qui">${PERSONES.map((p) => `<button type="button" data-per="${p}" aria-pressed="${p === per}">${av(p)}${p === estat.qui ? 'Els meus' : p}</button>`).join('')}<button type="button" data-per="${JUNTS}" aria-pressed="${junts}">${avatar(JUNTS)}Dels dos</button></div>
 	<form class="afegir" id="form-regal">
 		<textarea id="text-regal" name="text" rows="1" placeholder="${meu ? 'Què t’agradaria?' : junts ? 'Una idea per a casa' : `Una idea per a ${aqui}`}" enterkeyhint="done" autocomplete="off" autocorrect="on"></textarea>
 		<button type="submit" aria-label="Afegir">${icona('mes', 22)}</button>
 	</form>
-	${meu || junts ? '' : `<button type="button" class="secreta${estat.secreta ? ' actiu' : ''}" data-secreta aria-pressed="${estat.secreta}">${icona('secret', 15)} ${estat.secreta ? `Idea secreta: ${aqui} no la veurà` : `Ho ha demanat ${aqui}: ho veurà`}</button>`}
-	<p class="pista">Pots enganxar una llista sencera, una cosa per línia. Si hi ha «Arnau:» i «Núria:», cada part va a la llista de cadascú.</p>
+	${meu || junts ? '' : `<button type="button" class="secreta${estat.secreta ? ' actiu' : ''}" data-secreta aria-pressed="${estat.secreta}"><span class="check">${icona('fet', 16)}</span>Que ${aqui} no ho vegi</button>`}
+	<p class="sec-text">${junts ? 'Ho veieu tots dos. Qui el compra, que ho marqui.' : meu ? `Quan ${articleDe(PERSONES.find((p) => p !== estat.qui))}${PERSONES.find((p) => p !== estat.qui)} te’n compri un, tu no ho veuràs.` : `Marca el que li compres: ${aqui} no ho veurà.`}</p>
 	${
 		llista.length
-			? `${!meu && comprats ? `<p class="regals-compte">${comprats} de ${llista.length} ja tenen qui els compri</p>` : ''}<ul class="regals">${llista.map(filaRegal).join('')}</ul>`
-			: `<div class="buit"><div class="buit-dibuix">${icona('regal', 34)}</div><b>${meu ? 'Encara no hi ha res' : junts ? 'Encara no hi ha res per a casa' : `${majuscula(aqui)} encara no hi ha posat res`}</b><p>${meu ? 'Apunta a dalt el que t’agradaria: unes sabates, un llibre, una escapada…' : junts ? 'Apunta-hi el que us faria il·lusió als dos: uns llençols, una estanteria…' : 'Apunta-hi idees: només les veuràs tu.'}</p><button type="button" class="enllac" data-perfil>Els teniu apuntats amb un altre codi? Porta’ls aquí</button></div>`
-	}`;
+			? `${!meu && comprats ? `<h2 class="sub">${comprats} de ${llista.length} ja tenen qui els compri</h2>` : ''}<ul class="regals">${llista.map(filaRegal).join('')}</ul>`
+			: `<div class="buit"><span class="buit-raj">${rajola('sobre', '', 'sobre').repeat(3)}</span><b>${meu ? 'Encara no hi ha res' : junts ? 'Encara no hi ha res per a casa' : `${majuscula(aqui)} encara no hi ha posat res`}</b><p>${meu ? 'Apunta a dalt el que t’agradaria: unes sabates, un llibre, una escapada…' : junts ? 'Apunta-hi el que us faria il·lusió als dos: uns llençols, una estanteria…' : 'Apunta-hi idees: només les veuràs tu.'}</p><button type="button" class="enllac" data-perfil>Els teniu apuntats amb un altre codi?</button></div>`
+	}
+	<p class="pista">Per enganxar-ne uns quants, posa’n un a cada línia. Amb «Arnau:» i «Núria:» a sobre, cada part va a la seva llista.</p>`;
 }
 function fullRegal(id) {
 	const g = estat.files[id]?.o;
 	if (!g) return '<h2>Aquest regal ja no hi és</h2>';
 	const meu = g.per === estat.qui;
-	return `<h2 class="titol-regal"><span class="ic-regal">${iconaRegal(g.nom)}</span>${meu ? 'El teu regal' : g.per === JUNTS ? 'Regal dels dos' : `Per a ${articleDe(g.per)}${esc(g.per)}`}</h2>
+	return `<h2>${meu ? 'El teu regal' : g.per === JUNTS ? 'Regal dels dos' : `Per a ${articleDe(g.per)}${esc(g.per)}`}</h2>
 	<form id="form-regal-edit" class="form-recepta" data-id="${id}">
 		<label>Què<input name="nom" value="${esc(g.nom)}" required autocomplete="off"></label>
 		<label>Detalls (talla, color, model…)<textarea name="nota" rows="3" placeholder="Opcional">${esc(g.nota ?? '')}</textarea></label>
@@ -1394,6 +1384,8 @@ async function carregarCalendaris(forca) {
 const PALETA_INFO = ['#3d8bd9', '#43a047', '#e8833a', '#8c68d6', '#1fa9b8', '#d99a2b', '#7a5c3e', '#5b6abf'];
 // el color de cada cosa al calendari: neutre, daurat si hi aneu tots dos, i el del Real i el del Barça
 const COLOR_REAL = '#b8323f', COLOR_BARCA = '#3b6fd1';
+// els títols de Google sovint porten un emoji davant («⚽ Real Tiesada»): a la pantalla, sense
+const senseEmoji = (t) => t.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').replace(/\s+/g, ' ').trim() || t;
 function totsEvents() {
 	const fora = [];
 	const noms = [...new Set(calendaris().filter((c) => c.tipus === 'info').flatMap((c) => (estat.cal[c.id]?.events ?? []).map((e) => e.titol.replace(/ a Reus$/i, ''))))]
@@ -1404,9 +1396,9 @@ function totsEvents() {
 		for (const e of estat.cal[c.id]?.events ?? []) {
 			const partit = /⚽|real tiesada/i.test(e.titol);
 			const barca = /barça|barca|fcb/i.test(e.titol);
-			const nom = e.titol.replace(/ a Reus$/i, '');
+			const nom = senseEmoji(e.titol.replace(/ a Reus$/i, ''));
 			fora.push({...e, inici: new Date(e.inici), fi: new Date(e.fi), qui: c.qui, tipus: c.tipus, partit, nom,
-				barca, color: c.tipus === 'info' ? colorDeNom(e.titol) : partit ? COLOR_REAL : barca ? COLOR_BARCA : 'var(--text-2)'});
+				barca, color: c.tipus === 'info' ? colorDeNom(e.titol) : partit ? COLOR_REAL : barca ? COLOR_BARCA : 'var(--tinta-2)'});
 		}
 	}
 	// la nostra agenda: el que s'apunta a la Llar (ho veuen tots dos al moment, sense passar per Google)
@@ -1417,7 +1409,7 @@ function totsEvents() {
 		const inici = new Date(`${p.dia}T${p.hora ?? '00:00'}:00`);
 		const fi = p.hora ? new Date(inici) : new Date(iniciDia(p.fins ?? p.dia).getTime() + 864e5); // "fins": plans de diversos dies // amb hora: només l'inici (no sabem quan s'acaba)
 		fora.push({titol, nom: p.titol, inici, fi, totDia: !p.hora, qui, tipus: 'plans', partit: false, pla: p.id, franja: p.hora ? null : p.franja, lloc: p.lloc, festa: !!p.festa, estat: p.estat === 'proposta' ? 'proposta' : 'fix', persones: pers, apat: APATS.some(([a]) => a === p.apat) ? p.apat : null,
-			color: qui === JUNTS ? 'var(--accent)' : /barça|barca/i.test(p.titol) ? COLOR_BARCA : /real tiesada/i.test(p.titol) ? COLOR_REAL : 'var(--text-2)'});
+			color: qui === JUNTS ? 'var(--accent)' : /barça|barca/i.test(p.titol) ? COLOR_BARCA : /real tiesada/i.test(p.titol) ? COLOR_REAL : 'var(--tinta-2)'});
 	}
 	for (const s of JUNT.alCalendari()) fora.push({...s, fi: s.inici, totDia: false, qui: JUNTS, tipus: 'plans', partit: false, estat: 'fix', persones: PERSONES, color: 'var(--accent)'});
 	// el mateix pla als dos calendaris (o a la Llar i a Google) és un de sol, i dels dos si el teniu tots dos
@@ -1462,7 +1454,7 @@ function notaApats(evs, dia) {
 		const f = fora.filter((x) => x.apat === apat);
 		if (!f.length) return '';
 		const qui = f.length === PERSONES.length ? 'no sou cap a casa' : `${articleDe(f[0].qui)}${f[0].qui} no hi és`;
-		return `<p class="nota-apat">${icona('plat', 14)} <b>${majuscula(apat)}:</b> ${esc(qui)} <small>(${f.map((x) => `${x.e.partit ? '⚽ ' : ''}${x.e.totDia ? esc(x.e.nom ?? x.e.titol) : horaDe(x.e.inici)}`).join(', ')})</small></p>`;
+		return `<p class="nota-apat">${icona('plat', 14)} <b>${majuscula(apat)}:</b> ${esc(qui)} <small>(${f.map((x) => `${x.e.partit ? 'partit, ' : ''}${x.e.totDia ? esc(x.e.nom ?? x.e.titol) : horaDe(x.e.inici)}`).join(', ')})</small></p>`;
 	}).join('');
 }
 // els festius oficials de Catalunya i els locals de Reus (cada any sols; Pasqua es calcula)
@@ -1551,8 +1543,9 @@ function vistaCalendari() {
 		const dt = new Date(`${d}T12:00`);
 		const seus = delDia(plans, d);
 		const lliure = filtre === 'L' && d >= avui && vespreLliure(evs, d);
-		const cl = [d.slice(0, 7) !== mes && 'fora', d < avui && 'passat', d === avui && 'avui', d === sel && 'sel', lliure && 'lliure', festaDe(evs, d).length && 'festa'].filter(Boolean).join(' ');
-		return `<button type="button" class="cl-dia ${cl}" data-sel-dia="${d}" aria-pressed="${d === sel}" aria-label="${NOMS_DIES[dt.getDay()]} ${dt.getDate()} ${deMes(dt.getMonth())}${filtre === 'L' ? (lliure ? ', vespre lliure' : '') : `, ${seus.length ? `${seus.length} ${seus.length === 1 ? 'pla' : 'plans'}` : 'res'}`}"><b>${dt.getDate()}</b><span>${filtre === 'L' ? '' : seus.slice(0, 3).map((e) => `<i class="p-${persCal(e)}"></i>`).join('')}</span></button>`;
+		const rec = filtre === 'T' && d <= avui && REC.delDia(d);
+		const cl = [rec && 'amb-foto', d.slice(0, 7) !== mes && 'fora', d < avui && 'passat', d === avui && 'avui', d === sel && 'sel', lliure && 'lliure', festaDe(evs, d).length && 'festa'].filter(Boolean).join(' ');
+		return `<button type="button" class="cl-dia ${cl}" data-sel-dia="${d}" aria-pressed="${d === sel}" aria-label="${NOMS_DIES[dt.getDay()]} ${dt.getDate()} ${deMes(dt.getMonth())}${filtre === 'L' ? (lliure ? ', vespre lliure' : '') : `, ${seus.length ? `${seus.length} ${seus.length === 1 ? 'pla' : 'plans'}` : 'res'}${rec ? `, ${esc(rec.r.titol)}` : ''}`}">${rec ? REC.foto(rec.f, 'p') : ''}<b>${dt.getDate()}</b><span>${filtre === 'L' ? '' : seus.slice(0, 3).map((e) => `<i class="p-${persCal(e)}"></i>`).join('')}</span></button>`;
 	};
 	const boto = (k, nom) => `<button type="button" data-cal-filtre="${k}" aria-pressed="${filtre === k}">${'AN'.includes(k) ? `<i class="p-${k}"></i>` : ''}${nom}</button>`;
 	// sota el mes: el dia triat (encara que estigui buit) i els dies següents que tenen alguna cosa
@@ -1567,11 +1560,13 @@ function vistaCalendari() {
 			if (i && !seus.length) continue;
 			const festa = festaDe(evs, d).map((x) => (x.startsWith('Festiu') ? x.replace('Festiu: ', '') : `${majuscula(articleDe(x))}${x} fa festa`)).join(' · ');
 			const aReus = delDia(info, d).map((e) => e.nom.replace(/🏠/g, '').trim());
+			const record = !i && d <= avui && REC.delDia(d);
 			const plats = i ? [] : totes('apat').filter((a) => a.dia === d);
 			const menu = plats.length ? blocMenuDia(evs, d, plats) : '';
 			sota += `<section class="cl-bloc"><h2 class="cl-cap${d === avui ? ' ara' : ''}">${titolDia(d)}${festa ? `<small>${esc(festa)}</small>` : ''}</h2>
+				${record ? `<button type="button" class="cl-rec" data-rec="${record.r.id}">${REC.foto(record.f, 'p')}<span class="fila-text"><b>${esc(record.r.titol)}</b><small>${esc(record.r.lloc ?? 'Un record vostre')}</small></span>${icona('seguent', 18)}</button>` : ''}
 				${seus.map((e) => filaCal(e, d)).join('')}
-				${i ? '' : `<button type="button" class="cl-lliure" data-apunta="${d}">${seus.length ? 'Apuntar-hi una altra cosa' : 'Lliure. Apuntar-hi alguna cosa'}${icona('mes', 18)}</button>`}
+				${i ? '' : `<button type="button" class="cl-lliure" data-apunta="${d}">${seus.length || d < avui ? 'Apuntar-hi alguna cosa' : 'Lliure. Hi apuntem alguna cosa?'}${icona('mes', 18)}</button>`}
 				${aReus.length && !i ? `<p class="cl-reus">${icona('pin', 15)}<span>A Reus: ${esc(aReus.join(', '))}</span></p>` : ''}${menu}
 				${!i && seus.length ? `<button type="button" class="enllac cl-envia" data-enviar="dia:${d}">${icona('xat', 15)} Enviar el dia per WhatsApp</button>` : ''}</section>`;
 		}
@@ -1674,7 +1669,7 @@ function desarPla(f, google) {
 	estat.vista = 'calendari';
 	if ((estat.calFiltre ?? 'T') !== 'T') estat.calFiltre = 'T';
 	anarAlDia(f.dia);
-	window.scrollTo(0, 0);
+	estat.amunt = true;
 	return {id, vell: f.id ? vell : null, nou};
 }
 // "sopar amb la Marina dissabte 21h" → {titol, dia, hora}. Entén avui, demà, demà passat, els dies de la setmana i 6/12
@@ -1842,8 +1837,8 @@ function filaIngredient(i, n) {
 	const unitats = Object.entries(UNITATS)
 		.map(([u, [, molts]]) => `<option value="${u}"${i.u === u ? ' selected' : ''}>${u === 'u' ? 'unitats' : u === 'g' || u === 'ml' ? u : molts}</option>`)
 		.join('');
-	return `<div class="ing${estat.full?.flash === n ? ' flash' : ''}" style="--c:${colorCat(catDe(i.nom))}">
-		<span class="ic-cosa">${iconaDe(i.nom)}</span>
+	return `<div class="ing${estat.full?.flash === n ? ' flash' : ''}">
+		<span class="ic">${dib(i.nom)}</span>
 		<input class="ing-nom" id="ing-nom-${n}" data-camp="nom" data-i="${n}" value="${esc(i.nom)}" aria-label="Ingredient" autocomplete="off">
 		<button type="button" class="ing-treure" data-ing-treure="${n}" aria-label="Treure ${esc(i.nom)}">${icona('tancar', 15)}</button>
 		<div class="ing-fila2">
@@ -1867,11 +1862,11 @@ function fullRecepta(id) {
 	const html = `<h2>${r ? 'La recepta' : 'Una recepta nova'}</h2>
 	<form id="form-recepta" class="form-recepta" data-id="${id ?? ''}">
 		<label>Nom del plat<input id="rec-nom" name="nom" value="${esc(esb.nom)}" placeholder="Espaguetis a la carbonara" required autocomplete="off"></label>
-		<button type="button" class="rapida-tria${esb.rapida ? ' actiu' : ''}" data-rapida aria-pressed="${!!esb.rapida}">${icona('llamp', 14)} ${esb.rapida ? 'És ràpida: surt a «Si fa pal cuinar»' : 'Marcar-la com a ràpida (per si fa pal cuinar)'}</button>
+		<button type="button" class="rapida-tria${esb.rapida ? ' actiu' : ''}" data-rapida aria-pressed="${!!esb.rapida}">${icona('llamp', 14)} ${esb.rapida ? 'És ràpida: surt a «Si fa pal cuinar»' : 'Marcar com a ràpida'}</button>
 		<div class="ings">
 			<div class="ings-cap"><b>Ingredients</b><small>per a vosaltres dos</small></div>
 			<div class="ing-nou">
-				<textarea id="ing-nou" rows="1" placeholder="Escriu un ingredient: ous, pasta, 200 g de bacon…" autocomplete="off" autocorrect="off" enterkeyhint="enter"></textarea>
+				<textarea id="ing-nou" rows="1" placeholder="200 g de bacon, ous…" autocomplete="off" autocorrect="off" enterkeyhint="enter"></textarea>
 				<button type="button" data-ing-afegir aria-label="Afegir l’ingredient">${icona('mes', 18)}</button>
 			</div>
 			<div class="ing-sug" id="ing-sug" hidden></div>
@@ -1879,7 +1874,7 @@ function fullRecepta(id) {
 			${compra.length ? `<h3 class="ings-sub">Per comprar <small>${compra.length}</small></h3>${compra.map(([i, n]) => filaIngredient(i, n)).join('')}` : ''}
 			<h3 class="ings-sub">Del rebost <small>no va a la llista</small></h3>
 			<div class="rebost-xips">
-				${rebost.map(([i, n]) => `<span class="ing-xip${estat.full.flash === n ? ' flash' : ''}">${iconaDe(i.nom)} ${esc(i.nom)}<button type="button" data-ing-rebost="${n}" title="Passar-lo a «per comprar»" aria-label="Passar ${esc(i.nom)} a per comprar">🛒</button><button type="button" data-ing-treure="${n}" aria-label="Treure ${esc(i.nom)}">${icona('tancar', 13)}</button></span>`).join('')}
+				${rebost.map(([i, n]) => `<span class="ing-xip${estat.full.flash === n ? ' flash' : ''}">${esc(i.nom)}<button type="button" data-ing-rebost="${n}" title="Passar-lo a «per comprar»" aria-label="Passar ${esc(i.nom)} a per comprar">${icona('carro', 16)}</button><button type="button" data-ing-treure="${n}" aria-label="Treure ${esc(i.nom)}">${icona('tancar', 13)}</button></span>`).join('')}
 				${rapids.map((n) => `<button type="button" class="ing-rapid" data-ing-rapid="${esc(n)}">${icona('mes', 12)} ${esc(n)}</button>`).join('')}
 			</div>
 		</div>
@@ -1943,115 +1938,47 @@ async function portarDe(codi) {
 // --- la primera vegada: el codi de casa i qui ets ---
 function vistaEntrar() {
 	return `<main class="entrar">
-		<div class="logo-gran">${logo(96)}</div>
+		<div class="entrar-raj" aria-hidden="true">${['tardor', 'hivern', 'estiu', 'primavera'].flatMap((p, i) => ['plans', 'viatges', 'fet', 'projectes', 'pregunta', 'sobre'].map((m, k) => rajola(m, '', ['tardor', 'hivern', 'estiu', 'primavera'][(i + k) % 4]))).join('')}</div>
+		<div class="entrar-cos">
+		${logo(76)}
 		<h1>Llar</h1>
-		<p>La llista de la compra, els menús, les receptes i els regals de casa. Per a tots dos.</p>
 		<form id="form-entrar">
 			<label>El codi de casa<input name="codi" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Per exemple: TORTILLA CONDIS 47" value="${esc(estat.codi ?? '')}"></label>
-			<p class="ajuda">Inventeu-lo junts i escriviu el mateix als dos mòbils. Guardeu-lo bé: és la clau de la vostra llista.</p>
+			<p class="sec-text">El mateix als dos mòbils. Guardeu-lo bé: és la clau de casa.</p>
 			<fieldset><legend>Qui ets?</legend><div class="persones">${PERSONES.map((p) => `<label class="persona"><input type="radio" name="qui" value="${p}" required ${estat.qui === p ? 'checked' : ''}><span>${av(p, true)}${p}</span></label>`).join('')}</div></fieldset>
 			<button type="submit" class="boto-gran">Entrar</button>
-			${estat.error ? `<p class="error">${esc(estat.error)}</p>` : ''}
-		</form>
+			${estat.error ? `<p class="error" role="alert">${esc(estat.error)}</p>` : ''}
+		</form></div>
 	</main>`;
 }
 
 // --- la reforma (30/11/2026, escrit amb Gemini i revisat): la portada Avui, la pestanya Més, la drecera del WhatsApp, la benvinguda
 // i els textos que s'envien pel WhatsApp ---
-function vistaAvui() {
-  // (30/11/2026, opció C) a dalt, una targeta marró amb el d'avui; a sota, caixes blanques amb títol: el que ve i la compra
-  const avui = new Date();
-  const diaAvui = diaDe(avui);
-  const subtitol = `${NOMS_DIES[avui.getDay()].toLowerCase()} ${avui.getDate()} ${deMes(avui.getMonth())}`;
-  const llistaDies = dies();
-  const evs = totsEvents();
-  const esPla = (e) => e.tipus !== 'info' && !e.festa;
-  const apatsAvui = totes('apat').filter((a) => a.dia === diaAvui);
-  const plansAvui = delDia(evs, diaAvui).filter(esPla);
-  const fora = foraDeCasa(delDia(evs, diaAvui), diaAvui);
-  const quiAv = (q) => (q === JUNTS ? `<span class="av-qui av-dos">${PERSONES.map((p) => av(p)).join('')}</span>` : q ? `<span class="av-qui">${av(q)}</span>` : '');
-  const sense = (moment) => {
-    const f = fora.filter((x) => x.apat === moment);
-    return !f.length ? '' : f.length >= PERSONES.length ? 'no hi sou cap' : f.map((x) => `sense ${articleDe(x.qui)}${esc(x.qui)}`).join(' · ');
-  };
-  // la targeta d'avui: dinar, sopar i plans, cadascun amb la seva hora (o el moment) a l'esquerra
-  const fila = (quan, que, extra = '', dia = '') =>
-    `<${dia ? `button type="button" data-dia-cal="${dia}"` : 'div'} class="av-fila"><b>${quan}</b><span>${que}</span>${extra}</${dia ? 'button' : 'div'}>`;
-  const apat = (moment, nom) => {
-    const plats = apatsAvui.filter((a) => momentDe(a) === moment).map((a) => esc(a.nom)).join(', ');
-    const s = sense(moment);
-    return plats || s ? fila(nom, `${plats || '<i>Sense triar</i>'}${s ? ` <small>${s}</small>` : ''}`) : '';
-  };
-  const linies = [
-    apat('dinar', 'Dinar'),
-    apat('sopar', 'Sopar'),
-    ...plansAvui.map((e) => fila(etiquetaHora(e), esc(e.nom || e.titol), quiAv(e.qui), diaAvui)),
-  ].filter(Boolean);
-  const targetaAvui = `<section class="av-avui" aria-label="Avui">
-      <h2>${icona('avui', 16)} Avui</h2>
-      ${linies.length ? linies.join('') : '<p class="av-buit">Avui no hi ha res apuntat.</p>'}
-      ${apatsAvui.length ? '' : `<button type="button" class="av-tria" data-vista="menu">${icona('plat', 15)} Tria què sopeu</button>`}
-    </section>`;
-  // el que ve: demà sencer i, dels cinc dies següents, com a molt tres coses
-  const dema = llistaDies[1];
-  const propers = [];
-  if (dema) for (const e of delDia(evs, dema.dia).filter(esPla)) propers.push({d: dema, e});
-  const vistos = new Set(propers.map((x) => x.e));
-  for (const d of llistaDies.slice(2)) {
-    for (const e of delDia(evs, d.dia).filter(esPla)) {
-      if (vistos.has(e) || propers.length >= (dema ? 3 + propers.filter((x) => x.d === dema).length : 3)) continue;
-      vistos.add(e);
-      propers.push({d, e});
-    }
-  }
-  const caixaVe = propers.length
-    ? `<section class="av-caixa">
-      <h2>${icona('menu', 16)} El que ve</h2>
-      ${propers.map(({d, e}) => fila(`${d.nom}${e.totDia ? '' : `<small>${horaDe(e.inici)}</small>`}`, esc(e.nom || e.titol), quiAv(e.qui), d.dia)).join('')}
-    </section>`
-    : '';
-  const llista = pendents();
-  const caixaCompra = llista.length
-    ? `<section class="av-caixa">
-      <h2>${icona('carro', 16)} Per comprar <small>${llista.length}</small></h2>
-      <p class="av-resum">${llista.slice(0, 4).map((c) => esc(c.nom)).join(', ')}${llista.length > 4 ? ` <small>i ${llista.length - 4} més</small>` : ''}</p>
-      <div class="av-accions">
-        <button type="button" class="boto-suau" data-vista="llista">Veure la llista</button>
-        <button type="button" class="boto-suau" data-enviar="llista">${icona('xat', 16)} Enviar per WhatsApp</button>
-      </div>
-    </section>`
-    : '';
-  return `<header class="av-cap"><h1>Hola, ${esc(estat.qui)}</h1><span class="av-data">${esc(subtitol)}</span></header>
-    ${targetaAvui}${caixaVe}${caixaCompra}`;
+// --- l'aspecte: clar (com va triar l'Arnau), fosc o el que digui el mòbil. Es recorda a cada mòbil ---
+const TEMES = [['clar', 'Clar'], ['fosc', 'Fosc'], ['auto', 'Automàtic']];
+const nitMobil = matchMedia('(prefers-color-scheme: dark)');
+const temaTriat = () => guardat.llegir('llar-tema', 'clar');
+function posaTema() {
+	const fosc = temaTriat() === 'fosc' || (temaTriat() === 'auto' && nitMobil.matches);
+	document.documentElement.dataset.tema = fosc ? 'fosc' : 'clar';
+	document.querySelector('meta[name=theme-color]')?.setAttribute('content', fosc ? '#1c2327' : '#f4f2ed');
 }
+nitMobil.addEventListener?.('change', posaTema);
 
 function vistaMes() {
-  const diesSetmana = new Set(dies().map(d => d.dia));
-  const nPlats = totes('apat').filter(a => diesSetmana.has(a.dia)).length;
-  const detallMenu = nPlats ? (nPlats === 1 ? '1 plat' : `${nPlats} plats`) : 'Res triat';
-  const nReceptes = totes('recepta').length;
-  const nPlans = totes('idea-pla').filter(p => !p.fet).length;
-  const detallPlans = nPlans === 1 ? '1 pendent' : `${nPlans} pendents`;
-  const nRegals = totes('regal').filter(r => !r.donat).length;
-  const detallRegals = nRegals === 1 ? '1 idea' : `${nRegals} idees`;
-  const nRecords = totes('record').length;
-
-  const fila = (attr, ic, nom, detall) => `
-    <button type="button" class="mes-fila" ${attr}>
-      <span class="mes-ic">${ic}</span>
-      <span class="mes-nom">${nom}</span>
-      <span class="mes-detall">${esc(String(detall))}</span>
-      <span class="mes-seg">${icona('seguent', 16)}</span>
-    </button>`;
-
-  return `
-    <header class="titol"><h1>Més</h1></header>
-    <div class="mes-llista">
-      <div class="mes-grup">
-        ${fila('data-vista="drecera"', icona('xat', 20), 'Apuntar des del WhatsApp', 'Com posar-ho')}
-        ${fila('data-perfil', av(estat.qui), 'El teu perfil', estat.qui)}
-      </div>
-    </div>`;
+	const fila = (attr, ic, nom, detall) => `<button type="button" class="fila-gran" ${attr}>${ic}<span class="fila-text"><b>${nom}</b><small>${esc(detall)}</small></span>${icona('seguent', 18)}</button>`;
+	const ic = (n) => `<span class="ic">${icona(n, 22)}</span>`;
+	const n = CASA.rajoles().length;
+	return `<section class="sec">${fila('data-perfil', av(estat.qui, true), esc(estat.qui), 'El codi de casa i els calendaris')}</section>
+	<section class="sec"><h2>La casa</h2>
+		${fila('data-llum-obre', `<span class="ic">${CASA.casaPetita()}</span>`, 'El llum', CASA.textLlum())}
+		${fila('data-vista="terra"', `<span class="ve-raj">${rajola('viatges', '', 'hivern')}</span>`, 'El terra', n ? `${n} ${n === 1 ? 'rajola' : 'rajoles'} de coses fetes junts` : 'Encara per posar')}
+	</section>
+	<section class="sec"><h2>Aspecte</h2><div class="segment" role="group" aria-label="Aspecte">${TEMES.map(([k, nom]) => `<button type="button" data-tema-tria="${k}" aria-pressed="${temaTriat() === k}">${nom}</button>`).join('')}</div></section>
+	<section class="sec"><h2>Ajuda</h2>
+		${fila('data-vista="drecera"', ic('xat'), 'Apuntar des del WhatsApp', 'Es prepara un cop, en cinc minuts')}
+		${fila('data-benvinguda-veu', ic('casa'), 'Què hi ha a la Llar', 'Una volta per la casa')}
+	</section>`;
 }
 
 function vistaDrecera() {
@@ -2075,31 +2002,21 @@ function vistaDrecera() {
       <li>Afegeix l'acció <strong>Obrir URL</strong> (agafa el «Text»).</li>
       <li>Un últim pas: la drecera obre la Llar al <strong>Safari</strong>, no a la icona; obre ${esc(URL_LLAR)} al Safari un cop i posa-hi el codi de casa.</li>
     </ol>
-    <p class="drecera-prova">Prova-ho: al WhatsApp, mantén premut un missatge com “falta llet i ous” → Compartir → Llar.</p>
+    <p class="sec-text">Prova-ho: al WhatsApp, mantén premut un missatge com “falta llet i ous” → Compartir → Llar.</p>
     <button type="button" class="boto-gran" data-vista="inici">Fet</button>`;
 }
 
 function fullBenvinguda() {
-  const puntCasa = esIphone && !instal·lada
-    ? `<li><span class="benvinguda-ic">${icona('casa', 20)}</span><span>Posa-la a la pantalla d'inici: Compartir → Afegir a la pantalla d'inici.</span></li>`
-    : '';
-  return `
-    <h2>La Llar, ara més fàcil</h2>
-    <ul class="benvinguda">
-      <li><span class="benvinguda-ic">${icona('cor', 20)}</span><span><b>Nosaltres</b>: els vostres records amb fotos, i a dalt el que ve d'important.</span></li>
-      <li><span class="benvinguda-ic">${icona('menu', 20)}</span><span><b>Organitzar</b>: la setmana, els regals de cadascú i els plans per fer.</span></li>
-      <li><span class="benvinguda-ic">${icona('carro', 20)}</span><span><b>Menjar</b>: la compra, el menú i les receptes. Escriu “falta llet” i ja hi és.</span></li>
-      <li>
-        <span class="benvinguda-ic">${icona('enviar', 20)}</span>
-        <span>Des del WhatsApp: Compartir → Llar, i s'apunta sol. <button type="button" class="enllac" data-vista="drecera">Com posar-ho</button></span>
-      </li>
-      <li>
-        <span class="benvinguda-ic">${icona('compartir', 20)}</span>
-        <span>La llista o un pla, a l'altre pel WhatsApp amb un toc.</span>
-      </li>
-      ${puntCasa}
-    </ul>
-    <button type="button" class="boto-gran" data-benvinguda-fet>Som-hi</button>`;
+	const fila = (mena, pal, nom, text) => `<li><span class="ve-raj">${rajola(mena, '', pal)}</span><span><b>${nom}</b>${text}</span></li>`;
+	return `<h2>Benvinguts a casa</h2>
+	<ul class="benvinguda">
+		${fila('viatges', 'hivern', 'Nosaltres', 'Les vostres fotos i tres jocs per fer junts.')}
+		${fila('plans', 'primavera', 'Organitzar', 'La setmana, els regals i els plans.')}
+		${fila('fet', 'estiu', 'Menjar', 'La compra, el menú i les receptes. Al súper, toqueu «Anar a comprar».')}
+		${fila('sobre', 'sobre', 'El llum', 'La caseta de dalt. Encén-lo i l’altre el veurà encès.')}
+		${esIphone && !instal·lada ? fila('projectes', 'tardor', 'A la pantalla d’inici', 'Compartir i després Afegir a la pantalla d’inici.') : ''}
+	</ul>
+	<button type="button" class="boto-gran" data-benvinguda-fet>Entrar</button>`;
 }
 
 function textMenuSetmana() {
@@ -2133,80 +2050,166 @@ function textDia(dia) {
   return `📅 ${cap}\n${linies.join('\n')}`;
 }
 
+// --- pintar: tota la pantalla de cop. «mostra» fa el mateix amb un pas suau quan es canvia de lloc o s'obre un record ---
+const VISTES = {inici: vistaNosaltres, nosaltres: vistaNosaltres, records: vistaNosaltres, organitzar: vistaOrganitzar, menjar: vistaLlista, llista: vistaLlista, mes: vistaMes, drecera: vistaDrecera, plans: vistaPlans, menu: vistaMenu, receptes: vistaReceptes, regals: vistaRegals, calendari: vistaCalendari, super: vistaSuper, terra: () => CASA.vistaTerra(), siono: () => JUNT.vistaSiono(), sobre: () => JUNT.vistaSobre(), pregunta: () => JUNT.vistaPregunta()};
+const FULLS = {benvinguda: fullBenvinguda, rec: (f) => REC.full(f), recnou: (f) => REC.full(f), recfoto: (f) => REC.full(f), espainou: (f) => REC.full(f), plat: fullPlat, apat: fullApat, nevera: (f) => fullNevera(f.id), recepta: (f) => fullRecepta(f.id), perfil: fullPerfil, rapid: fullRapid, regal: (f) => fullRegal(f.id), ev: (f) => fullEvent(f.clau), sobrenou: (f) => JUNT.full(f), apunta: fullApunta, llum: () => CASA.fullLlum()};
+// els noms d'abans (enllaços i dreceres ja desats) porten a les pestanyes d'ara
+const vistaDe = (v) => ({nosaltres: 'inici', records: 'inici', menjar: 'llista'}[v] ?? (VISTES[v] ? v : 'inici'));
+const PESTANYES = [['inici', 'cor', 'Nosaltres'], ['organitzar', 'menu', 'Organitzar'], ['llista', 'plat', 'Menjar'], ['mes', 'punts', 'Més']];
+const quiet = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mon = (v) => MON_DE[v] ?? ({nosaltres: 'inici', records: 'inici', menjar: 'llista'}[v] ?? v);
+let pintat = {vista: null, full: null}; // el que hi ha ara a la pantalla
+const alçades = {}; // on s'havia quedat cada pestanya, per tornar-hi
 function pintar() {
 	const app = document.getElementById('app');
 	if (!estat.clau) {
 		app.innerHTML = vistaEntrar();
+		document.body.className = '';
+		pintat = {vista: null, full: null};
 		return;
 	}
 	if (JUNT.ocupat()) return; // té una carta agafada amb el dit: es pinta quan la deixa anar
 	// que el teclat i el que s'estava escrivint no es perdin quan arriba un canvi de l'altre
 	const actiu = document.activeElement;
 	const escrivint = actiu?.id && actiu.matches('input, textarea') ? {id: actiu.id, valor: actiu.value, nom: actiu.name, form: actiu.form?.id} : null;
+	estat.vista = vistaDe(estat.vista);
 	const n = pendents().length;
 	const perEnviar = estat.cua.size && estat.xarxa !== 'local' ? estat.cua.size : 0;
 	const full = estat.full;
-	// si el full ja era obert, que no torni a pujar ni perdi on era
-	const abans = document.querySelector('.full');
-	const quiet = full && abans?.dataset.t === full.t;
+	const vista = estat.vista;
+	const m = mon(vista);
+	const pare = MON_DE[vista];
+	const nova = vista !== pintat.vista;
+	const y = nova ? (MON_DE[pintat.vista] === vista ? (alçades[vista] ?? 0) : 0) : estat.amunt ? 0 : scrollY;
+	if (nova && pintat.vista) alçades[pintat.vista] = scrollY;
+	// si el full ja era obert, que no torni a pujar ni perdi on era; si es tanca, el vell baixa sol
+	const abans = app.querySelector('.full');
+	const seguit = full && abans?.dataset.t === full.t;
 	const scrollFull = abans?.scrollTop ?? 0;
+	const vells = abans && !full && !quiet() && !['rec', 'recfoto'].includes(abans.dataset.t) ? [app.querySelector('.vel'), abans] : [];
+	const cap = m === vista ? (vista === 'inici' || m === 'inici' ? `<p class="cap-hola">${salutacio()}, ${esc(estat.qui)}</p>` : `<h1>${NOM_MON[m]}</h1>`) : `<button type="button" class="tornar" data-vista="${pare}">${icona('enrere', 22)}${NOM_MON[pare]}</button>`;
+	const xarxa = perEnviar ? `${perEnviar} per enviar` : estat.xarxa === 'sense' ? 'Sense connexió' : '';
 	app.innerHTML = `
-	<header class="cap">
-		<div class="marca">${logo(32)}<b>Llar</b></div>
-		<button type="button" class="estat-xarxa ${estat.xarxa}" data-perfil title="${ESTAT_XARXA[estat.xarxa]}"><i></i>${perEnviar ? `${perEnviar} per enviar` : estat.xarxa === 'sense' ? 'Sense connexió' : ''}</button>
-		<button type="button" class="qui" data-perfil aria-label="${esc(estat.qui)}">${av(estat.qui)}</button>
-	</header>
-	<main class="pantalla">${MON_DE[estat.vista] ? `<button type="button" class="tornar" data-vista="${MON_DE[estat.vista]}">‹ ${NOM_MON[MON_DE[estat.vista]]}</button>` : ''}${{inici: vistaNosaltres, nosaltres: vistaNosaltres, records: vistaNosaltres, organitzar: vistaOrganitzar, menjar: vistaLlista, mes: vistaMes, drecera: vistaDrecera, plans: vistaPlans, llista: vistaLlista, menu: vistaMenu, receptes: vistaReceptes, regals: vistaRegals, calendari: vistaCalendari, siono: JUNT.vistaSiono, sobre: JUNT.vistaSobre, pregunta: JUNT.vistaPregunta}[estat.vista]()}</main>
-	${false ? `<div class="composer"><form class="afegir" id="form-afegir"><textarea id="text-afegir" name="text" rows="1" placeholder="Escriu o parla…" aria-label="Què apuntem?" enterkeyhint="send" autocomplete="off" autocorrect="on"></textarea><button type="button" class="boto-mic${estat.escoltant ? ' actiu' : ''}" data-mic aria-label="${estat.escoltant ? 'Parar' : 'Dictar'}">${icona('mic', 22)}</button><button type="submit" aria-label="Apuntar">${icona('enviar', 20)}</button></form></div>` : ''}
-	<nav class="pestanyes">
-		${[['inici', 'cor', 'Nosaltres'], ['organitzar', 'menu', 'Organitzar'], ['llista', 'carro', 'Menjar'], ['mes', 'punts', 'Més']]
-			.map(([v, ic, nom]) => `<button type="button" class="pest" data-vista="${v}" aria-pressed="${(MON_DE[estat.vista] ?? estat.vista) === v || (v === 'inici' && ['nosaltres', 'records'].includes(estat.vista)) || (v === 'llista' && estat.vista === 'menjar')}">${icona(ic, 22)}<span>${nom}</span>${v === 'llista' && n ? `<i>${n}</i>` : v === 'inici' && JUNT.teNovetat() ? '<i class="punt" aria-label="Hi ha una cosa per a tu"></i>' : ''}</button>`)
-			.join('')}
-	</nav>
-	${
-		full
-			? `<div class="vel${quiet ? ' quiet' : ''}" data-tancar-full></div><section class="full${quiet ? ' quiet' : ''}" data-t="${full.t}" role="dialog" aria-modal="true"><div class="full-nansa"></div><button type="button" class="full-tancar" data-tancar-full aria-label="Tancar">${icona('tancar', 18)}</button>${
-					{benvinguda: fullBenvinguda, rec: () => REC.full(full), recnou: () => REC.full(full), recfoto: () => REC.full(full), plat: () => fullPlat(full), nevera: () => fullNevera(full.id), recepta: () => fullRecepta(full.id), perfil: fullPerfil, rapid: fullRapid, regal: () => fullRegal(full.id), ev: () => fullEvent(full.clau), sobrenou: () => JUNT.full(full), apunta: () => fullApunta(full)}[full.t]()
-				}</section>`
-			: ''
-	}`;
+	<div class="casa" ${full ? 'inert' : ''}>
+	${vista === 'super' ? '' : `<header class="cap">${cap}<span class="cap-dreta">${xarxa ? `<button type="button" class="estat-xarxa" data-perfil title="${ESTAT_XARXA[estat.xarxa]}">${icona(estat.xarxa === 'sense' ? 'sense' : 'nuvol', 16)}${xarxa}</button>` : ''}<button type="button" class="cap-casa" data-llum-obre aria-label="${esc(CASA.textLlum())}">${CASA.casaPetita()}</button><button type="button" class="cap-qui" data-perfil aria-label="El teu perfil">${av(estat.qui)}</button></span></header>`}
+	<main class="pantalla">${VISTES[vista]()}</main>
+	${vista === 'super' ? '' : `<nav class="pestanyes" aria-label="Seccions"><div class="marca">${logo(34)}<b>Llar</b></div>${PESTANYES.map(([v, ic, nom]) => `<button type="button" class="pest" data-vista="${v}"${m === v ? ' aria-current="page"' : ''}>${icona(ic, 24)}<span>${nom}</span>${v === 'llista' && n ? `<i aria-label="${n} per comprar">${n}</i>` : v === 'inici' && JUNT.teNovetat() ? '<i class="punt" aria-label="Hi ha una cosa per a tu"></i>' : ''}</button>`).join('')}</nav>`}
+	</div>
+	${full ? `<div class="vel${seguit ? ' quiet' : ''}"></div><section class="full${seguit ? ' quiet' : ''}" data-t="${full.t}" role="dialog" aria-modal="true" tabindex="-1"><div class="full-nansa"></div><button type="button" class="full-tancar" data-tancar-full aria-label="Tancar">${icona('tancar', 20)}</button>${FULLS[full.t](full)}</section>` : ''}`;
+	for (const v of vells) {
+		const alt = v.scrollTop;
+		v.classList.add('surt');
+		v.setAttribute('inert', '');
+		document.body.append(v);
+		v.scrollTop = alt;
+		setTimeout(() => v.remove(), 280);
+	}
+	document.body.dataset.vista = vista;
 	document.body.classList.toggle('amb-full', !!full);
-	document.body.classList.toggle('amb-composer', !!document.querySelector('.composer'));
-	if (quiet) document.querySelector('.full').scrollTop = scrollFull;
+	document.body.classList.toggle('foto-dalt', m === 'inici' && vista === m || ['nosaltres', 'records'].includes(vista));
+	if (nova || estat.amunt) scrollTo({top: y, behavior: 'instant'});
+	estat.amunt = false;
+	const el = app.querySelector('.full');
+	if (seguit) el.scrollTop = scrollFull;
+	else if (el) {
+		const h = el.querySelector('h2');
+		if (h) h.id ||= 'titol-full', el.setAttribute('aria-labelledby', h.id);
+		if (!escrivint || !el.querySelector(`#${CSS.escape(escrivint.id)}`)) el.focus({preventScroll: true});
+	} else if (pintat.full && pintat.des) app.querySelector(pintat.des)?.focus({preventScroll: true});
 	if (escrivint) {
-		const el = document.getElementById(escrivint.id) ?? (escrivint.form && document.querySelector(`#${escrivint.form} [name="${escrivint.nom}"]`));
-		if (el) {
-			el.value = escrivint.valor;
-			el.focus();
-			filtrar(el);
+		const on = document.getElementById(escrivint.id) ?? (escrivint.form && document.querySelector(`#${escrivint.form} [name="${escrivint.nom}"]`));
+		if (on) {
+			on.value = escrivint.valor;
+			on.focus({preventScroll: true});
+			filtrar(on);
 		}
 	}
+	pintat = {vista, full: full ? {...full} : null, des: full ? (pintat.full ? pintat.des : estat.des) : null};
 	estat.ultim = null;
 	estat.plaNou = null;
+	pantallaEncesa(vista === 'super');
 	REC.despres();
 	JUNT.despres();
 }
+// la foto que es toca creix fins a ser la portada del record, i en tancar-lo hi torna
+const aLaVista = (el) => {
+	const r = el?.getBoundingClientRect();
+	return r && r.bottom > 0 && r.top < innerHeight && r.width ? el : null;
+};
+const fotoDelMur = (id) => aLaVista([...document.querySelectorAll(`.casa [data-rec="${id}"] img`)].find((x) => aLaVista(x)));
+function mostra(boto) {
+	const era = pintat.full?.t === 'rec' ? pintat.full.id : null;
+	const es = estat.full?.t === 'rec' ? estat.full.id : null;
+	const vista = vistaDe(estat.vista);
+	const deRecord = era !== es && pintat.full?.t !== 'recfoto' && estat.full?.t !== 'recfoto';
+	if (!estat.clau || !pintat.vista || !document.startViewTransition || quiet() || JUNT.ocupat() || (!deRecord && vista === pintat.vista)) return pintar();
+	const fons = (v) => (MON_DE[v] ? 1 : 0);
+	document.documentElement.dataset.pas = deRecord ? 'record' : fons(vista) > fons(pintat.vista) ? 'endins' : fons(vista) < fons(pintat.vista) ? 'enfora' : 'costat';
+	const d = es ? (aLaVista(boto?.querySelector('img')) ?? fotoDelMur(es)) : null;
+	if (d) d.style.viewTransitionName = 'foto';
+	let a = null;
+	const t = document.startViewTransition(() => {
+		pintar();
+		if (era && !es) (a = fotoDelMur(era)) && (a.style.viewTransitionName = 'foto');
+	});
+	t.ready.catch(() => {});
+	t.updateCallbackDone.catch(() => {});
+	t.finished.catch(() => {}).finally(() => {
+		if (a) a.style.viewTransitionName = '';
+		delete document.documentElement.dataset.pas;
+	});
+}
+// tancar el que hi ha obert: de la foto gran es torna al seu record
+function tancaFull() {
+	estat.full = estat.full?.t === 'recfoto' && estat.full.torna ? {t: 'rec', id: estat.full.torna} : null;
+	mostra();
+}
+// els fulls també es tanquen estirant-los cap avall per la nansa
+let estira = null;
+document.addEventListener('pointerdown', (ev) => {
+	const n = ev.target.closest?.('.full-nansa');
+	if (!n || ev.button) return;
+	estira = {el: n.parentElement, y0: ev.clientY, y: 0, t: performance.now()};
+	n.setPointerCapture?.(ev.pointerId);
+	estira.el.classList.add('estira');
+});
+document.addEventListener('pointermove', (ev) => {
+	if (!estira) return;
+	estira.y = Math.max(0, ev.clientY - estira.y0);
+	estira.el.style.setProperty('--y', `${estira.y}px`);
+});
+for (const x of ['pointerup', 'pointercancel']) document.addEventListener(x, () => {
+	if (!estira) return;
+	const {el, y, t} = estira;
+	estira = null;
+	el.classList.remove('estira');
+	if (y > 110 || (y > 30 && y / (performance.now() - t) > 0.6)) tancaFull();
+	else el.style.setProperty('--y', '0px');
+});
 
 // --- el que es toca ---
 // Records (records.js): el mur, el mapa dels viatges i el diari de cada record
-const REC = crearRecords({estat, totes, tocar, nouId, ara, esc, icona, avisar, pintar: () => pintar(), av, SUPABASE, capcals, NOMS_DIES, deMes, majuscula});
+const REC = crearRecords({estat, totes, tocar, nouId, ara, esc, icona, avisar, pintar: () => pintar(), av, SUPABASE, capcals, NOMS_DIES, deMes, majuscula, diaDe});
 // El que feu junts (junts.js): les cartes de «Sí o no», els sobres sorpresa i la pregunta de la setmana
 const JUNT = crearJunts({estat, totes, tocar, nouId, ara, esc, icona, avisar, pintar: () => pintar(), av, guardat, diaDe, mouDia, titolDia, deMes, vespresLliures, obrirPla, desarPla, normal, PERSONES, JUNTS});
+// La casa dels dos (casa.js): el llum, el terra i la pel·lícula de l'any
+const CASA = crearCasa({estat, totes, tocar, ara, esc, icona, diaDe, deMes, PERSONES, urlFoto: REC.urlFoto, horaDe, avisar});
 
 document.addEventListener('click', (ev) => {
-	if (ev.target.closest('.vel')) {
-		estat.full = null;
-		return pintar();
-	}
+	if (ev.target.closest('.vel')) return tancaFull();
 	const b = ev.target.closest('button');
 	if (!b) return;
 	const d = b.dataset;
 	const f = (id) => estat.files[id]?.o;
+	// d'on ve, per tornar-hi el focus quan es tanqui el full
+	if (b.closest('.casa')) {
+		const [k, v] = Object.entries(d)[0] ?? [];
+		estat.des = k ? `[data-${k.replace(/[A-Z]/g, (x) => `-${x.toLowerCase()}`)}="${CSS.escape(v)}"]` : null;
+	}
 	if (d.anarRec) {
 		estat.vista = 'records';
 		estat.recEspai = d.anarRec;
-		window.scrollTo(0, 0);
-		return pintar();
+		return mostra();
 	}
 	if (d.plaFet) {
 		const p = f(d.plaFet);
@@ -2224,9 +2227,10 @@ document.addEventListener('click', (ev) => {
 		const p = f(d.plaRecord);
 		estat.vista = 'records';
 		estat.full = {t: 'recnou', espai: 'plans', titol: p.text};
-		return pintar();
+		return mostra();
 	}
-	if (REC.clic(d) || JUNT.clic(d)) return pintar();
+	if (REC.clic(d) || JUNT.clic(d) || CASA.clic(d)) return mostra(b);
+	if (d.anyMira) return;
 	if (d.mic !== undefined) {
 		if (!document.getElementById('text-afegir')) {
 			estat.vista = 'llista';
@@ -2236,19 +2240,20 @@ document.addEventListener('click', (ev) => {
 		return;
 	}
 	if (d.vista) {
-		estat.vista = d.vista;
-		estat.editant = false;
-		window.scrollTo(0, 0);
+		if (estat.vista === d.vista && !estat.full) return scrollTo({top: 0, behavior: quiet() ? 'instant' : 'smooth'});
+		Object.assign(estat, {vista: d.vista, editant: false, full: null, junMatch: null});
 		if (d.per) estat.perRegals = d.per;
 		if (['calendari', 'menu', 'inici', 'nosaltres', 'organitzar'].includes(d.vista)) carregarCalendaris();
 		if (d.focus) requestAnimationFrame(() => document.getElementById(d.focus)?.focus());
 	} else if (d.fet) {
 		tocar(d.fet, {...f(d.fet), fet: true, fetQuan: ara(), perQui: estat.qui});
 		estat.ultim = d.fet;
+		if (estat.vista === 'super') navigator.vibrate?.(10);
 	} else if (d.desfer) tocar(d.desfer, {...f(d.desfer), fet: false});
 	else if (d.buidar !== undefined) {
 		const ids = alCarro().map((c) => c.id);
 		for (const id of ids) tocar(id, {...f(id), arxivat: true});
+		if (estat.vista === 'super') estat.vista = 'llista';
 		avisar(`${ids.length} ${ids.length === 1 ? 'cosa comprada' : 'coses comprades'}`, () => ids.forEach((id) => tocar(id, {...f(id), arxivat: false})));
 	} else if (d.treure) {
 		const id = d.treure;
@@ -2263,7 +2268,7 @@ document.addEventListener('click', (ev) => {
 		}
 	} else if (d.rapid) {
 		const [id] = afegir([d.rapid]);
-		if (id) avisar(`${iconaDe(d.rapid)} ${d.rapid} a la llista`, () => tocar(id, {...f(id), esborrat: true}));
+		if (id) avisar(`${d.rapid}, a la llista`, () => tocar(id, {...f(id), esborrat: true}));
 	} else if (d.rapidFull) {
 		const ja = pendents().find((c) => canon(c.nom) === canon(d.rapidFull));
 		if (ja) tocar(ja.id, {...f(ja.id), esborrat: true});
@@ -2280,9 +2285,14 @@ document.addEventListener('click', (ev) => {
 		navigator.clipboard?.writeText(d.copiar).then(() => avisar('Copiat'), () => avisar('No s’ha pogut copiar'));
 		return;
 	} else if (d.benvingudaFet !== undefined) {
-		guardat.posar('llar-benvinguda-1', true);
+		guardat.posar('llar-benvinguda-2', true);
 		estat.full = null;
+	} else if (d.benvingudaVeu !== undefined) estat.full = {t: 'benvinguda'};
+	else if (d.temaTria) {
+		guardat.posar('llar-tema', d.temaTria);
+		posaTema();
 	}
+	else if (d.apatVeu) estat.full = {t: 'apat', dia: d.apatVeu, moment: d.moment};
 	else if (d.noInstallar !== undefined) guardat.posar('llar-no-installar', true);
 	else if (d.obrirDia) {
 		const m = d.moment || momentPerDefecte(d.obrirDia);
@@ -2352,6 +2362,7 @@ document.addEventListener('click', (ev) => {
 		const id = d.treureApat;
 		const a = f(id);
 		tocar(id, {...a, esborrat: true});
+		if (estat.full?.t === 'apat') estat.full = null;
 		treureDeLlista(id);
 		// si era un tupper, torna a la nevera; si n'havia de fer, aquests fora
 		if (a.tipus === 'tupper' && f(a.nevera)) tocar(a.nevera, {...f(a.nevera), racions: f(a.nevera).racions + (a.consumides ?? 1), acabat: false});
@@ -2408,8 +2419,7 @@ document.addEventListener('click', (ev) => {
 	}
 	else if (d.diaCal) {
 		anarAlDia(d.diaCal);
-		Object.assign(estat, {vista: 'calendari', calFiltre: 'T'});
-		window.scrollTo(0, 0);
+		Object.assign(estat, {vista: 'calendari', calFiltre: 'T', full: null, amunt: true});
 	} else if (d.calAvui !== undefined) anarAlDia(diaDe(new Date()));
 	else if (d.calFiltre) estat.calFiltre = d.calFiltre;
 	else if (d.plaObre) editarPla(d.plaObre);
@@ -2444,21 +2454,21 @@ document.addEventListener('click', (ev) => {
 	else if (d.compro) {
 		const id = d.compro;
 		tocar(id, {...f(id), comprat: {qui: estat.qui, quan: ara()}});
-		avisar(`${iconaRegal(f(id).nom)} ${f(id).nom}: el compres tu`, () => tocar(id, {...f(id), comprat: null}));
+		avisar(`${f(id).nom}: el compres tu`, () => tocar(id, {...f(id), comprat: null}));
 	} else if (d.noCompro) tocar(d.noCompro, {...f(d.noCompro), comprat: null});
 	else if (d.regal) estat.full = {t: 'regal', id: d.regal};
 	else if (d.donat) {
 		const id = d.donat;
 		tocar(id, {...f(id), donat: true, donatQuan: ara()});
 		estat.full = null;
-		avisar(`${iconaRegal(f(id).nom)} Regal fet!`, () => tocar(id, {...f(id), donat: false}));
+		avisar('Regal fet!', () => tocar(id, {...f(id), donat: false}));
 	} else if (d.esborrarRegal) {
 		const id = d.esborrarRegal;
 		tocar(id, {...f(id), esborrat: true});
 		estat.full = null;
 		avisar(`«${f(id).nom}» esborrat`, () => tocar(id, {...f(id), esborrat: false}));
 	} else if (d.perfil !== undefined) estat.full = {t: 'perfil'};
-	else if (d.tancarFull !== undefined) estat.full = null;
+	else if (d.tancarFull !== undefined) return tancaFull();
 	else if (d.desferAvis !== undefined) {
 		desferAvis?.();
 		desferAvis = null;
@@ -2467,7 +2477,7 @@ document.addEventListener('click', (ev) => {
 		estat.clau = null;
 		estat.full = null;
 	} else return;
-	pintar();
+	mostra(b);
 });
 
 document.addEventListener('submit', async (ev) => {
@@ -2549,7 +2559,7 @@ document.addEventListener('submit', async (ev) => {
 		if (quins.length === 1) estat.perRegals = quins[0];
 		form.querySelector('textarea').value = '';
 		pintar();
-		avisar(!n ? 'Ja hi era' : n > 1 ? `${n} regals apuntats${quins.length > 1 ? ' a les dues llistes' : ''}` : `${iconaRegal(llista[0].nom)} ${llista[0].nom}: apuntat`);
+		avisar(!n ? 'Ja hi era' : n > 1 ? `${n} regals apuntats${quins.length > 1 ? ' a les dues llistes' : ''}` : `${llista[0].nom}: apuntat`);
 	} else if (form.id === 'form-regal-edit') {
 		const id = form.dataset.id;
 		const enllac = String(dades.get('enllac') ?? '').trim();
@@ -2601,10 +2611,7 @@ document.addEventListener('keydown', (ev) => {
 		afegirIngredients();
 		pintar();
 	} else if (ev.key === 'Enter' && ev.target.matches('#form-recepta input')) ev.preventDefault();
-	if (ev.key === 'Escape' && estat.full) {
-		estat.full = null;
-		pintar();
-	}
+	if (ev.key === 'Escape' && estat.full) tancaFull();
 });
 // el que hi ha escrit a la casella d'ingredients (un o uns quants: "3 ous, 1 paquet de pasta, pebre") → files
 function afegirIngredients() {
@@ -2639,7 +2646,7 @@ function filtrar(el) {
 		const caixa = document.getElementById('ing-sug');
 		caixa.hidden = !s.length;
 		caixa.innerHTML = s
-			.map((x, k) => `<button type="button" class="sug-ing${x.nou ? ' nou' : ''}" data-ing-sug="${k}"><span class="ic-cosa">${iconaDe(x.nom)}</span><b>${x.nou ? `«${esc(x.nom)}»` : esc(x.nom)}</b><small>${textQuantitat(x)}</small></button>`)
+			.map((x, k) => `<button type="button" class="sug-ing${x.nou ? ' nou' : ''}" data-ing-sug="${k}"><span class="ic">${dib(x.nom)}</span><b>${x.nou ? `«${esc(x.nom)}»` : esc(x.nom)}</b><small>${textQuantitat(x)}</small></button>`)
 			.join('');
 	}
 	else if (el.matches('#form-afegir textarea')) {
@@ -2806,7 +2813,7 @@ async function entrar(codi, qui) {
 	await sincronitzar();
 	sembrarReceptes();
 	carregarCalendaris();
-	if (!guardat.llegir('llar-benvinguda-1', false) && !location.hash) estat.full = {t: 'benvinguda'};
+	if (!guardat.llegir('llar-benvinguda-2', false) && !location.hash) estat.full = {t: 'benvinguda'};
 	pintar();
 	obrirEnllac();
 }
@@ -2833,11 +2840,12 @@ function obrirEnllac() {
 	}
 	const dia = p.get('dia');
 	if (/^\d{4}-\d{2}-\d{2}$/.test(dia ?? '')) Object.assign(estat, {vista: 'calendari', diaSel: dia, full: null, mesCal: Number(dia.slice(0, 4)) * 12 + Number(dia.slice(5, 7)) - 1 - (new Date().getFullYear() * 12 + new Date().getMonth())});
-	else if (['llista', 'menu', 'calendari', 'receptes', 'regals', 'plans', 'mes', 'drecera'].includes(p.get('vista'))) Object.assign(estat, {vista: p.get('vista'), full: null});
+	else if (['llista', 'super', 'menu', 'calendari', 'receptes', 'regals', 'plans', 'mes', 'drecera', 'organitzar', 'terra', 'siono', 'sobre', 'pregunta'].includes(p.get('vista'))) Object.assign(estat, {vista: p.get('vista'), full: null});
 	pintar();
 }
 addEventListener('hashchange', obrirEnllac);
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+posaTema();
+if (SUPABASE.url && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 if (estat.codi && estat.qui) entrar(estat.codi, estat.qui);
 else pintar();

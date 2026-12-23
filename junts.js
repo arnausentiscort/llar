@@ -1,9 +1,11 @@
-// --- El que feu junts (22/12/2026): tres jocs petits a dalt de Nosaltres.
+// --- El que feu junts (22/12/2026): tres jocs petits a Nosaltres, cadascun amb la seva rajola.
 //   Sí o no: cartes amb plans (els que apunteu i uns quants de la casa). Si tots dos dieu que sí, es tria un vespre lliure.
 //   El sobre: un prepara una sorpresa; l'altre rasca una pista cada dia i l'obre quan toca.
 //   La pregunta: una cada setmana. La resposta de l'altre no es veu fins que no has respost.
 // Cada vot i cada resposta és una fila de cada persona («vot-…-Arnau»): si toqueu alhora, cap no trepitja l'altra.
 // Tot va xifrat amb el codi de casa; el que encara no pots veure només s'amaga a la pantalla (com les idees de regal secretes).
+
+import {rajola, fonsRajola} from './rajoles.js';
 
 export function crearJunts(c) {
 	const {estat, totes, tocar, nouId, ara, esc, icona, avisar, pintar, guardat, diaDe, mouDia, titolDia, deMes, vespresLliures, obrirPla, desarPla, normal, PERSONES, JUNTS} = c;
@@ -18,15 +20,8 @@ export function crearJunts(c) {
 	};
 
 	// ===== 1 · Sí o no =====
-	const DIBUIX = {
-		menjar: ['#8f3d2b', '<path d="M3 11h18a9 9 0 0 1-18 0zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/>'],
-		fora: ['#355f59', '<path d="m2 20 7-13 4 7 2-3 7 9zM9 7l1.500 5"/>'],
-		fer: ['#7f5226', '<path d="M8 3h8M9 3c0 4-4 5-4 10a7 7 0 0 0 14 0c0-5-4-6-4-10M5.500 11h13"/>'],
-		nit: ['#3b3560', '<path d="M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10zM18 3v4M16 5h4"/>'],
-		joc: ['#7b3558', '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 15h.01M12 12h.01M15 9h.01M9 15h.01"/>'],
-		mar: ['#1d5b78', '<path d="M2 9c2.500 0 2.500-2 5-2s2.500 2 5 2 2.500-2 5-2 2.500 2 5 2M2 15c2.500 0 2.500-2 5-2s2.500 2 5 2 2.500-2 5-2 2.500 2 5 2"/>'],
-		cor: ['#a3432b', '<path d="M2 9.500a5.500 5.500 0 0 1 9.600-3.700.6.6 0 0 0 .8 0A5.500 5.500 0 0 1 22 9.500c0 2.300-1.500 4-3 5.500l-5.500 5.300a2 2 0 0 1-3 0L5 15c-1.500-1.500-3-3.200-3-5.500"/>'],
-	};
+	// cada mena de pla: el color de la carta i la rajola que la cobreix
+	const CARTES = {menjar: ['#93402a', 'plans', 'tardor'], fora: ['#245a54', 'viatges', 'fora'], fer: ['#7c4a24', 'projectes', 'fer'], nit: ['#2c4159', 'pregunta', 'nit'], joc: ['#7c2f3e', 'projectes', 'sobre'], mar: ['#275878', 'fet', 'mar'], cor: ['#8a3344', 'sobre', 'sobre']};
 	// l'ordre no es pot canviar (el vot es recorda pel número); les noves, al final
 	const DE_CASA = [
 		['Sopar a les fosques', 'A casa, només amb espelmes i sense mòbils', 'nit'],
@@ -82,24 +77,28 @@ export function crearJunts(c) {
 		});
 	const acords = () => totesRefs().filter((ref) => carta(ref) && !quedada(ref) && PERSONES.every((q) => vot(ref, q)?.si));
 	const votar = (ref, si) => tocar(`vot-${ref}-${estat.qui}`, {t: 'vot', ref, qui: estat.qui, si, quan: ara()});
-	const htmlCarta = (x, cl = '') => `<div class="jc-carta ${cl}" data-ref="${x.ref}" style="background:${DIBUIX[x.dib][0]}"><svg class="dib" viewBox="0 0 24 24" aria-hidden="true">${DIBUIX[x.dib][1]}</svg><span class="jc-segell si">Sí</span><span class="jc-segell no">Ara no</span><h2>${esc(x.titol)}</h2><p>${esc(x.sub)}</p></div>`;
+	const htmlCarta = (x, cl = '') => {
+		const [color, mena, pal] = CARTES[x.dib];
+		return `<div class="jc-carta ${cl}" data-ref="${x.ref}" style="--c:${color}"><span class="jc-raj" style='background-image:${fonsRajola(mena, '', pal)}'></span><span class="jc-segell si">Sí</span><span class="jc-segell no">Ara no</span><h2>${esc(x.titol)}</h2><p>${esc(x.sub)}</p></div>`;
+	};
 	const dues = () => `<div class="jc-dues">${PERSONES.map((p) => `<span class="p-${p === 'Núria' ? 'N' : 'A'}">${p[0]}</span>`).join('')}</div>`;
 
 	function vistaSiono() {
 		const match = estat.junMatch && acords().includes(estat.junMatch) ? carta(estat.junMatch) : null;
 		if (match) {
 			const ds = vespresLliures(3, true);
-			return `<section class="jc-match">${dues()}<h1>Els dos heu dit que sí</h1><p>${esc(match.titol)}. ${ds.length ? 'Aquests vespres els teniu lliures tots dos:' : 'Quan us va bé?'}</p>
+			return `<section class="jc-match"><span class="jc-match-raj" aria-hidden="true">${['tardor', 'sobre', 'estiu', 'siono', 'hivern', 'primavera', 'sobre', 'pregunta'].map((p, i) => `<i style="--i:${i}">${rajola(['plans', 'sobre', 'fet', 'viatges'][i % 4], '', p)}</i>`).join('')}</span>${dues()}<h1>Els dos heu dit que sí</h1><p>${esc(match.titol)}. ${ds.length ? 'Aquests vespres els teniu lliures tots dos:' : 'Quan us va bé?'}</p>
 			<div class="jc-dies">${ds.map((d) => `<button type="button" data-jun-posa="${d}">${titolDia(d)}${icona('seguent', 18)}</button>`).join('')}<button type="button" data-jun-altre-dia>Un altre dia${icona('seguent', 18)}</button></div>
 			<button type="button" class="jc-net" data-jun-despres>Ja ho decidirem</button></section>`;
 		}
 		const p = pila();
 		const pendents = acords();
 		const cartes = p.slice(0, 2).map(carta);
-		return `<header class="jc-cap"><h1>Us ve de gust?</h1><p>${La(altre())} no veu què dius fins que tots dos dieu que sí.</p></header>
+		return `<header class="titol"><h1>Us ve de gust?</h1></header>
 		${cartes.length ? `<div class="jc-escena">${cartes[1] ? htmlCarta(cartes[1], 'sota') : ''}${htmlCarta(cartes[0], 'dalt')}</div>
-		<div class="jc-dos"><button type="button" data-jun-vot="0" aria-label="Ara no">${icona('tancar', 28)}</button><button type="button" class="si" data-jun-vot="1" aria-label="Sí">${icona('cor', 30)}</button></div>`
-		: `<div class="jc-buit"><h2>Ja les has vist totes</h2><p>Apunta un pla teu i li sortirà ${altre() === 'Núria' ? 'a la Núria' : `a l’${altre()}`}.</p></div>`}
+		<div class="jc-dos"><button type="button" data-jun-vot="0" aria-label="Ara no">${icona('tancar', 28)}</button><button type="button" class="si" data-jun-vot="1" aria-label="Sí">${icona('cor', 30)}</button></div>
+		<p class="jc-peu">${La(altre())} només ho sabrà si també diu que sí.</p>`
+		: `<div class="buit"><span class="buit-raj">${rajola('siono', '', 'siono').repeat(3)}</span><b>Ja les has vist totes</b><p>Apunta un pla teu i li sortirà ${altre() === 'Núria' ? 'a la Núria' : `a l’${altre()}`}.</p></div>`}
 		<div class="jc-llista">${pendents.map((ref) => `<button type="button" data-jun-match="${ref}"><span><b>${esc(carta(ref).titol)}</b><small>Els dos heu dit que sí. Falta el dia</small></span>${icona('seguent', 18)}</button>`).join('')}<button type="button" data-vista="plans"><span><b>Apuntar un pla vostre</b><small>Surt com una carta més</small></span>${icona('mes', 18)}</button></div>`;
 	}
 	const quedat = (ref, pla) => tocar(`acord-${ref}`, {t: 'acord', ref, pla, qui: estat.qui, quan: ara()});
@@ -168,18 +167,18 @@ export function crearJunts(c) {
 	function vistaSobre() {
 		const s = elMeu();
 		const meus = sobres().filter((x) => x.de === estat.qui && x.dia >= mouDia(avui(), -7));
-		let cos = `<header class="jc-cap"><h1>El sobre</h1><p>Prepara un pla sense dir quin. ${La(altre())} només veurà el dia i les pistes que li deixis.</p></header>`;
+		let cos = `<header class="titol"><h1>El sobre</h1></header><div class="jc-sobre mostra" aria-hidden="true"><span class="s-cos"></span><span class="s-tapa"></span><span class="lacre">${estat.qui[0]}</span></div><p class="sec-text centre">Prepara un pla sense dir quin. ${La(altre())} només veurà el dia i les pistes que li deixis.</p>`;
 		if (s) {
 			const ob = !!obert(s);
 			const pot = !ob && esPotObrir(s);
-			cos = `<header class="jc-cap"><h1>${La(s.de)} t’ha preparat una cosa</h1></header>
-			<button type="button" class="jc-sobre${ob ? ' ob' : ''}${pot ? ' pot' : ''}" ${pot ? `data-jun-obre="${s.id}"` : 'disabled'} aria-label="${ob ? 'Sobre obert' : pot ? 'Obrir el sobre' : 'Sobre tancat'}"><span class="lacre">${s.de[0]}</span>${ob ? `<span class="dins"><b>${esc(s.titol)}</b>${s.detall ? `<small>${esc(s.detall)}</small>` : ''}</span>` : ''}</button>
+			cos = `<header class="titol"><h1>${La(s.de)} t’ha preparat una cosa</h1></header>
+			<button type="button" class="jc-sobre${ob ? ' ob' : ''}${pot ? ' pot' : ''}" ${pot ? `data-jun-obre="${s.id}"` : 'disabled'} aria-label="${ob ? 'Sobre obert' : pot ? 'Obrir el sobre' : 'Sobre tancat'}"><span class="s-dins"></span>${ob ? `<span class="s-carta"><b>${esc(s.titol)}</b>${s.detall ? `<small>${esc(s.detall)}</small>` : ''}</span>` : ''}<span class="s-cos"></span><span class="s-tapa"></span><span class="lacre">${s.de[0]}</span></button>
 			<h2 class="jc-quan">${ob ? 'Que vagi molt bé!' : pot ? 'Ja el pots obrir: toca’l' : `S’obre ${esc(quanEs(s))}`}</h2>
 			${s.pistes.length ? `<div class="jc-pistes">${s.pistes.map((p, i) => { const d = diaPista(s, i); const k = `${s.id}-${i}`; return `<div class="jc-pista"><b>${titolDia(d < avui() ? avui() : d)}</b>${ob || d <= avui() ? `<div class="jc-rasca"><span>${esc(p)}</span>${ob || rascades().has(k) ? '' : `<canvas data-rasca="${k}" role="button" tabindex="0" aria-label="Rascar la pista"></canvas>`}</div>` : '<span class="tancada">Pista tancada</span>'}</div>`; }).join('')}</div>` : ''}
 			${ob ? `<button type="button" class="boto-suau ample" data-jun-record="${s.id}">Guardar-ne el record</button>` : ''}`;
 		}
 		return `${cos}
-		${meus.length ? `<h2 class="jc-sub">Els que has preparat</h2><div class="jc-llista">${meus.map((x) => `<button type="button" data-jun-edita="${x.id}"><span><b>${esc(x.titol)}</b><small>${titolDia(x.dia)} a les ${x.hora} · ${obert(x) ? 'ja l’ha obert' : 'encara tancat'}</small></span>${icona('seguent', 18)}</button>`).join('')}</div>` : ''}
+		${meus.length ? `<h2 class="sub">Els que has preparat</h2><div class="jc-llista">${meus.map((x) => `<button type="button" data-jun-edita="${x.id}"><span><b>${esc(x.titol)}</b><small>${titolDia(x.dia)} a les ${x.hora}, ${obert(x) ? 'ja l’ha obert' : 'encara tancat'}</small></span>${icona('seguent', 18)}</button>`).join('')}</div>` : ''}
 		<button type="button" class="${s ? 'boto-suau ample' : 'boto-gran'}" data-jun-prepara>Preparar-ne un per a ${la(altre())}</button>`;
 	}
 	function full(f) {
@@ -200,35 +199,63 @@ export function crearJunts(c) {
 		cv.width = r.width * f;
 		cv.height = r.height * f;
 		g.scale(f, f);
-		g.fillStyle = '#d9b56b';
+		// el que tapa la pista: ones fines de color ocre, com el revers d'una carta
+		g.fillStyle = '#d79f45';
 		g.fillRect(0, 0, r.width, r.height);
-		g.fillStyle = '#4d2d0c';
-		g.font = '600 15px system-ui, sans-serif';
+		g.strokeStyle = 'rgba(138, 51, 68, .28)';
+		g.lineWidth = 2;
+		for (let y = -10; y < r.height + 20; y += 11) {
+			g.beginPath();
+			for (let x = 0; x <= r.width; x += 4) g.lineTo(x, y + Math.sin(x / 9) * 4);
+			g.stroke();
+		}
+		g.fillStyle = '#d79f45';
+		g.fillRect(12, r.height / 2 - 13, 136, 26);
+		g.fillStyle = '#3d2410';
+		g.font = '600 16px system-ui, sans-serif';
 		g.textBaseline = 'middle';
-		g.fillText('Rasca amb el dit', 14, r.height / 2);
+		g.fillText('Rasca amb el dit', 18, r.height / 2);
 		g.globalCompositeOperation = 'destination-out';
-		let n = 0, on = false;
+		// es rasca de debò: una quadrícula de 12 × 3 diu quant se n'ha destapat, i passada la meitat cau la resta
+		const rascat = new Set();
+		let punt = null, fet = false;
 		const fora = () => {
-			on = false;
+			if (fet) return;
+			fet = true;
 			guardat.posar('llar-rascades', [...rascades(), cv.dataset.rasca].slice(-60));
 			cv.style.opacity = 0;
-			setTimeout(() => cv.remove(), 350);
+			cv.style.pointerEvents = 'none';
+			navigator.vibrate?.(12);
 		};
+		g.lineWidth = 34;
+		g.lineCap = 'round';
 		const pinta = (ev) => {
-			if (!on) return;
+			if (!punt || fet) return;
 			const q = cv.getBoundingClientRect();
+			const nou = [ev.clientX - q.left, ev.clientY - q.top];
 			g.beginPath();
-			g.arc(ev.clientX - q.left, ev.clientY - q.top, 17, 0, 7);
-			g.fill();
-			if (++n > 22) fora();
+			g.moveTo(...punt);
+			g.lineTo(nou[0] + 0.01, nou[1]);
+			g.stroke();
+			const passos = Math.ceil(Math.hypot(nou[0] - punt[0], nou[1] - punt[1]) / 12) || 1;
+			for (let i = 0; i <= passos; i++) {
+				const x = punt[0] + ((nou[0] - punt[0]) * i) / passos, y = punt[1] + ((nou[1] - punt[1]) * i) / passos;
+				for (const dy of [-11, 0, 11]) {
+					const cx = Math.floor((x / q.width) * 12), cy = Math.floor(((y + dy) / q.height) * 3);
+					if (cx >= 0 && cx < 12 && cy >= 0 && cy < 3) rascat.add(cx * 3 + cy);
+				}
+			}
+			punt = nou;
+			if (rascat.size > 20) fora();
 		};
 		cv.addEventListener('pointerdown', (ev) => {
-			on = true;
-			cv.setPointerCapture?.(ev.pointerId);
+			const q = cv.getBoundingClientRect();
+			punt = [ev.clientX - q.left, ev.clientY - q.top];
+			try { cv.setPointerCapture(ev.pointerId); } catch { /* el dit ja no hi és */ }
 			pinta(ev);
 		});
 		cv.addEventListener('pointermove', pinta);
-		cv.addEventListener('pointerup', () => (on = false));
+		for (const x of ['pointerup', 'pointercancel']) cv.addEventListener(x, () => (punt = null));
 		cv.addEventListener('keydown', (ev) => ['Enter', ' '].includes(ev.key) && (ev.preventDefault(), fora()));
 	}
 
@@ -256,14 +283,14 @@ export function crearJunts(c) {
 		const cl = (q) => (q === 'Núria' ? 'p-N' : 'p-A');
 		const velles = [...new Set(totes('resposta').map((r) => r.setmana))].filter((x) => x !== s && resposta(x, estat.qui) && resposta(x, altre())).sort().reverse();
 		const gira = seva && meva && estat.junGira !== s;
-		return `<section class="jc-preg"><p class="jc-sobretitol">La pregunta d’aquesta setmana</p><h1>${esc(pregunta(s))}</h1>
+		return `<section class="jc-preg"><span class="jc-preg-raj" aria-hidden="true" style='background-image:${fonsRajola('pregunta', '', 'pregunta')}'></span><h1>${esc(pregunta(s))}</h1>
 			${meva ? `<div class="jc-resp ${cl(estat.qui)}"><b>${esc(estat.qui)}</b><span>${esc(meva.text)}</span></div>` : `<form id="form-pregunta"><textarea id="text-pregunta" name="text" rows="2" aria-label="La teva resposta" placeholder="La teva resposta" maxlength="400" required></textarea><button type="submit" class="boto-gran">Respondre</button></form>`}
 			${meva && seva ? `<div class="jc-resp ${cl(altre())}${gira ? ' gira' : ''}"><b>${esc(altre())}</b><span>${esc(seva.text)}</span></div>` : `<div class="jc-resp tapada ${cl(altre())}"><b>${seva ? `${La(altre())} ja ha respost` : `${La(altre())} encara no ha respost`}</b><span>${meva ? 'Quan ho faci, la veuràs aquí.' : seva ? 'Respon tu i la veuràs.' : 'Comença tu.'}</span></div>`}
 		</section>
-		${velles.length ? `<h2 class="jc-sub">Les d’abans</h2><div class="jc-velles">${velles.map((x) => `<details><summary>${esc(resposta(x, estat.qui).pregunta ?? pregunta(x))}</summary>${PERSONES.map((q) => `<p><b>${q}</b> ${esc(resposta(x, q).text)}</p>`).join('')}</details>`).join('')}</div>` : ''}`;
+		${velles.length ? `<h2 class="sub">Les d’abans</h2><div class="jc-velles">${velles.map((x) => `<details><summary>${esc(resposta(x, estat.qui).pregunta ?? pregunta(x))}</summary>${PERSONES.map((q) => `<p><b>${q}</b> ${esc(resposta(x, q).text)}</p>`).join('')}</details>`).join('')}</div>` : ''}`;
 	}
 
-	// ===== la portada de Nosaltres: una cosa gran (la que toca) i les altres dues en una ratlla =====
+	// ===== a Nosaltres: les novetats (a la franja de dalt, només si n'hi ha) i les tres rajoles dels jocs =====
 	function estats() {
 		const s = perMi().find((x) => !obert(x));
 		const a = acords();
@@ -272,19 +299,14 @@ export function crearJunts(c) {
 		const nova = meva && seva && guardat.llegir('llar-resp-vista', null) !== st;
 		const n = pila().length;
 		return {
-			sobre: {nom: 'El sobre', nou: !!s && (esPotObrir(s) || pistaNova(s)), gran: s ? `${La(s.de)} t’ha preparat una cosa` : `Fes-li una sorpresa ${altre() === 'Núria' ? 'a la Núria' : `a l’${altre()}`}`, text: s ? (esPotObrir(s) ? 'Ja el pots obrir' : pistaNova(s) ? 'Tens una pista per rascar' : `S’obre ${quanEs(s)}`) : 'Un pla secret, amb pistes', pes: s ? (esPotObrir(s) || pistaNova(s) ? 5 : 2) : 0},
-			siono: {nom: 'Sí o no', nou: a.length > 0, gran: a.length ? 'Els dos heu dit que sí' : n ? 'Us ve de gust?' : 'Us ve de gust?', text: a.length ? `${carta(a[0]).titol}: trieu el dia` : n ? `${n} ${n === 1 ? 'carta' : 'cartes'} per mirar` : 'Ja les has vist totes', pes: a.length ? 4 : n ? 1 : 0},
-			pregunta: {nom: 'La pregunta', nou: !!nova || (!!seva && !meva), gran: pregunta(st), text: nova ? `${La(altre())} ha respost: mira-ho` : meva && seva ? 'Heu respost tots dos' : meva ? `Falta ${la(altre())}` : seva ? `${La(altre())} ja ha respost` : 'La d’aquesta setmana', pes: nova ? 4.5 : meva ? 0 : seva ? 3 : 1.5},
+			sobre: {nom: 'El sobre', nou: !!s && (esPotObrir(s) || pistaNova(s)), gran: s ? `${La(s.de)} t’ha preparat una cosa` : `Fes-li una sorpresa ${altre() === 'Núria' ? 'a la Núria' : `a l’${altre()}`}`, text: s ? (esPotObrir(s) ? 'Ja el pots obrir' : pistaNova(s) ? 'Tens una pista per rascar' : `S’obre ${quanEs(s)}`) : 'Un pla secret, amb pistes', curt: s ? (esPotObrir(s) ? 'Obre’l' : pistaNova(s) ? 'Una pista' : 'Tancat') : 'Fes-ne un', pes: s ? (esPotObrir(s) || pistaNova(s) ? 5 : 2) : 0},
+			siono: {nom: 'Sí o no', nou: a.length > 0, gran: a.length ? 'Els dos heu dit que sí' : n ? 'Us ve de gust?' : 'Us ve de gust?', text: a.length ? `${carta(a[0]).titol}: trieu el dia` : n ? `${n} ${n === 1 ? 'carta' : 'cartes'} per mirar` : 'Ja les has vist totes', curt: a.length ? 'Trieu el dia' : n ? `${n} ${n === 1 ? 'carta' : 'cartes'}` : 'Tot vist', pes: a.length ? 4 : n ? 1 : 0},
+			pregunta: {nom: 'La pregunta', nou: !!nova || (!!seva && !meva), gran: pregunta(st), text: nova ? `${La(altre())} ha respost: mira-ho` : meva && seva ? 'Heu respost tots dos' : meva ? `Falta ${la(altre())}` : seva ? `${La(altre())} ja ha respost` : 'La d’aquesta setmana', curt: nova ? 'Ha respost' : meva && seva ? 'Heu respost' : meva ? 'Resposta teva' : seva ? `Falta la teva` : 'Una de nova', pes: nova ? 4.5 : meva ? 0 : seva ? 3 : 1.5},
 		};
 	}
-	const COLOR = {sobre: '#a33f4e', siono: '#b9542f', pregunta: '#1f6a72'};
-	const DIB = {sobre: '<path d="M3 6h18v12H3zM3 6l9 7 9-7"/>', siono: DIBUIX.cor[1], pregunta: '<path d="M7.900 20A9 9 0 1 0 4 16.100L2 22ZM9.100 9a3 3 0 0 1 5.800 1c0 2-3 3-3 3M12 17h.01"/>'};
-	function portada() {
-		const e = Object.entries(estats()).sort((a, b) => b[1].pes - a[1].pes);
-		const [[k, g], ...resta] = e;
-		return `<section class="jp" aria-label="Per fer junts"><button type="button" class="jp-gran" data-vista="${k}" style="background:${COLOR[k]}"><svg class="dib" viewBox="0 0 24 24" aria-hidden="true">${DIB[k]}</svg><b>${esc(g.gran)}</b><span>${esc(g.text)}</span></button>
-		<div class="jp-dos">${resta.map(([v, x]) => `<button type="button" data-vista="${v}"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:${COLOR[v]}">${DIB[v]}</svg><b>${x.nom}${x.nou ? '<i class="punt"></i>' : ''}</b><span>${esc(x.text)}</span></button>`).join('')}</div></section>`;
-	}
+	const noves = () => Object.entries(estats()).filter(([, x]) => x.nou).sort((a, b) => b[1].pes - a[1].pes).map(([k, x]) => ({k, gran: x.gran, text: x.text}));
+	const peces = () => `<section class="jocs" aria-label="Per fer junts">${Object.entries(estats()).map(([k, x]) => `<button type="button" data-vista="${k}"><span class="jocs-raj">${rajola(k, '', k)}${x.nou ? '<i class="punt"></i>' : ''}</span><b>${x.nom}</b><small>${esc(x.curt)}</small></button>`).join('')}</section>`;
+	const portada = () => noves().map((x) => `<b>${esc(x.gran)}</b> ${esc(x.text)}`).join('') + peces();
 	const teNovetat = () => Object.values(estats()).some((x) => x.nou);
 
 	// ===== els tocs i els formularis =====
@@ -359,5 +381,5 @@ export function crearJunts(c) {
 			}
 		}
 	}
-	return {vistaSiono, vistaSobre, vistaPregunta, portada, teNovetat, alCalendari, full, clic, form, despres, quedat, ocupat};
+	return {vistaSiono, vistaSobre, vistaPregunta, noves, peces, portada, teNovetat, alCalendari, full, clic, form, despres, quedat, ocupat};
 }
