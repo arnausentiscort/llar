@@ -3,6 +3,7 @@
 // primer al mòbil i, si hi ha Supabase (config.js), s'hi puja i se'n baixa el que ha posat l'altre. Sense connexió,
 // tot es queda al mòbil i s'envia quan torna.
 import {SUPABASE} from './config.js';
+import {barrejar} from './barreja.js';
 import {crearRecords} from './records.js';
 import {crearJunts} from './junts.js';
 import {crearCasa} from './casa.js';
@@ -253,6 +254,7 @@ const estat = {
 	qui: guardat.llegir('llar-qui', null),
 	files: guardat.llegir('llar-files', {}),
 	cua: new Set(guardat.llegir('llar-cua', [])),
+	bases: guardat.llegir('llar-bases', {}), // com era al núvol cada cosa de la cua abans de tocar-la aquí (null: no hi era)
 	vista: 'inici',
 	clau: null,
 	casa: null,
@@ -269,16 +271,24 @@ const estat = {
 const desar = () => {
 	guardat.posar('llar-files', estat.files);
 	guardat.posar('llar-cua', [...estat.cua]);
+	guardat.posar('llar-bases', estat.bases);
 };
 const totes = (t) => Object.entries(estat.files).filter(([, f]) => f.o.t === t && !f.o.esborrat).map(([id, f]) => ({id, ...f.o}));
+function segell(meva, altra, mes = 0) {
+	return new Date(Math.max(Date.parse(meva), altra ? Date.parse(altra) + mes : 0)).toISOString();
+}
 function tocar(id, o) {
-	estat.files[id] = {o, a: ara()};
+	const abans = estat.files[id];
+	if (!estat.cua.has(id)) (estat.bases ??= {})[id] = abans ? abans.o : null;
+	// la marca sempre va endavant, encara que el rellotge d'aquest mòbil vagi endarrerit
+	estat.files[id] = {o, a: segell(ara(), abans?.a, abans ? 1 : 0)};
 	estat.cua.add(id);
 	desar();
 	pujarAviat();
 }
 
-// --- Supabase: una taula "llar" (id, casa, dades, actualitzat). Es puja el que falta i es baixa tot ---
+// --- Supabase: una taula "llar" (id, casa, dades, actualitzat). Abans de pujar el que falta es mira
+// si l'altre mòbil també ho ha canviat (i s'ajunta); després es baixa tot. El que no és a la cua és com diu el núvol ---
 const capcals = () => ({apikey: SUPABASE.clau, Authorization: `Bearer ${SUPABASE.clau}`, 'Content-Type': 'application/json'});
 let temporitzador = null;
 const pujarAviat = () => {
@@ -286,27 +296,66 @@ const pujarAviat = () => {
 	temporitzador = setTimeout(sincronitzar, 400);
 };
 let sincronitzant = false;
+// Supabase dona 1000 files com a molt cada vegada: es demanen per pàgines
+async function baixar(filtre = '') {
+	const fora = [];
+	for (let de = 0; ; de += 1000) {
+		const r = await fetch(`${SUPABASE.url}/rest/v1/llar?casa=eq.${estat.casa}&select=id,dades,actualitzat${filtre}&order=id&limit=1000&offset=${de}`, {headers: capcals()});
+		if (!r.ok) throw new Error(`Supabase ${r.status}`);
+		const files = await r.json();
+		fora.push(...files);
+		if (files.length < 1000) return fora;
+	}
+}
+// el que espera per pujar i l'altre mòbil ha canviat mentrestant: s'ajunta amb el d'aquí
+async function ajuntar(ids) {
+	let canvis = false;
+	for (let i = 0; i < ids.length; i += 40) {
+		const quins = ids.slice(i, i + 40).map((id) => `"${id.replace(/[\\"]/g, '\\$&')}"`);
+		for (const f of await baixar(`&id=in.(${encodeURIComponent(quins.join(','))})`)) {
+			if (!estat.cua.has(f.id)) continue;
+			let seu;
+			try {
+				seu = await desxifrar(f.dades);
+			} catch {
+				continue; // una fila d'un altre codi: no és nostra
+			}
+			const meva = estat.files[f.id];
+			const o = barrejar(estat.bases?.[f.id], meva.o, seu, Date.parse(meva.a) >= Date.parse(f.actualitzat));
+			if (JSON.stringify(o) !== JSON.stringify(meva.o)) canvis = true;
+			estat.files[f.id] = {o, a: segell(meva.a, f.actualitzat, 1)};
+			(estat.bases ??= {})[f.id] = seu;
+		}
+	}
+	return canvis;
+}
 async function sincronitzar() {
 	if (!SUPABASE.url || !estat.clau || sincronitzant) return;
 	sincronitzant = true;
 	try {
 		const pujar = [...estat.cua].filter((id) => estat.files[id]);
+		let canvis = false;
 		if (pujar.length) {
+			canvis = await ajuntar(pujar);
 			const enviades = pujar.map((id) => estat.files[id]);
 			const files = await Promise.all(pujar.map(async (id) => ({id, casa: estat.casa, dades: await xifrar(estat.files[id].o), actualitzat: estat.files[id].a})));
 			const r = await fetch(`${SUPABASE.url}/rest/v1/llar`, {method: 'POST', headers: {...capcals(), Prefer: 'resolution=merge-duplicates,return=minimal'}, body: JSON.stringify(files)});
 			if (!r.ok) throw new Error(`Supabase ${r.status}`);
 			// si mentre pujava s'ha tornat a tocar (marcar i desfer de pressa), la nova encara s'ha d'enviar
-			pujar.forEach((id, i) => estat.files[id] === enviades[i] && estat.cua.delete(id));
+			pujar.forEach((id, i) => {
+				if (estat.files[id] === enviades[i]) {
+					estat.cua.delete(id);
+					delete estat.bases?.[id];
+				} else (estat.bases ??= {})[id] = enviades[i].o;
+			});
 		}
-		const r = await fetch(`${SUPABASE.url}/rest/v1/llar?casa=eq.${estat.casa}&select=id,dades,actualitzat`, {headers: capcals()});
-		if (!r.ok) throw new Error(`Supabase ${r.status}`);
-		let canvis = false;
-		for (const f of await r.json()) {
+		for (const f of await baixar()) {
 			const meva = estat.files[f.id];
-			if (estat.cua.has(f.id) || (meva && meva.a >= f.actualitzat)) continue;
+			if (estat.cua.has(f.id) || (meva && Date.parse(meva.a) === Date.parse(f.actualitzat))) continue;
 			try {
-				estat.files[f.id] = {o: await desxifrar(f.dades), a: f.actualitzat};
+				const o = await desxifrar(f.dades);
+				if (estat.cua.has(f.id)) continue; // l'acaben de tocar aquí mentre arribava: a la pròxima volta s'ajunta
+				estat.files[f.id] = {o, a: f.actualitzat};
 				canvis = true;
 			} catch {} // una fila d'un altre codi: no és nostra
 		}
@@ -378,48 +427,9 @@ function sembrarReceptes() {
 		for (const r of totes('recepta')) if (r.id !== 'r-bocata-tartar' && !/carbonara/.test(normal(r.nom)) && !r.creada) tocar(r.id, {...estat.files[r.id].o, esborrat: true});
 		guardat.posar('llar-neteja-receptes-1', true);
 	}
-	// plans que l'Arnau va demanar apuntar el 16/11/2026 (id fix: no es dupliquen entre mòbils)
-	const PLANS_DEMANATS = [
-		['p-cumple-lluis-2026', {titol: 'Aniversari del Lluís (germà de la Núria)', dia: '2026-11-21', persones: ['Núria']}],
-		['p-eleccions-2026-11', {titol: 'Eleccions', dia: '2026-11-29', persones: [...PERSONES]}],
-		// els dies de festa ("festa": es pinten com els findes, sense text)
-		['p-festa-nadal-2026', {titol: 'Festa', dia: '2026-12-24', fins: '2027-01-03', persones: ['Arnau'], festa: true}],
-		['p-festa-reis-2027', {titol: 'Festa', dia: '2027-01-05', fins: '2027-01-06', persones: ['Arnau'], festa: true}],
-		['p-festa-nuria-nadal-2026', {titol: 'Festa', dia: '2026-12-28', fins: '2026-12-31', persones: ['Núria'], festa: true}],
-	];
-	for (const [id, p] of PLANS_DEMANATS) {
-		const ja = estat.files[id]?.o;
-		if (!ja || (p.festa && !ja.festa && !ja.esborrat)) tocar(id, {t: 'pla', ...p, hora: null, franja: null, qui: 'Arnau', quan: ja?.quan ?? ara()});
-	}
-	// el 16/11/2026 l'Arnau va passar la compra i els plats de la setmana: s'esborra la llista que hi havia i s'hi posa la
-	// seva, amb les receptes i un regal. La marca es desa al núvol (no al mòbil): es fa un sol cop per a tots dos
-	if (!estat.files['m-compra-2026-11-16']) {
-		for (const c of pendents()) tocar(c.id, {...estat.files[c.id].o, esborrat: true});
-		const COMPRA = ['llenties', 'xoriço', 'ceba', 'pastanaga', '1 carbassó', 'porro', 'hamburguesa', 'carn picada', '2 albergínies', 'tomàquet fregit',
-			'formatge ratllat (mozzarella)', 'tomàquet', 'burrata', 'gyozas', 'ous (mirar si en queden)', 'caldo (pack de dos)', 'pernilet', 'grana padano o parmigiano reggiano'];
-		COMPRA.forEach((text, i) => {
-			const it = llegirIngredient(text);
-			const nom = /\(/.test(text) || / o /.test(text) ? majuscula(text) : nomProducte(it.nom);
-			tocar(`c-1611-${i}`, {t: 'cosa', nom, cat: catDe(nomProducte(it.nom)), qui: 'Arnau', quan: ara(), fet: false, quant: it.q != null && !/\(/.test(text) ? {[it.u]: it.q} : {}, manual: true});
-		});
-		const PLATS = [
-			['llenties-xorico', 'Llenties amb xoriço', 'llenties, xoriço, 1 ceba, 2 pastanagues'],
-			['pure-hamburguesa', 'Puré de carbassó i porro amb hamburguesa', '1 carbassó, 1 porro, 2 hamburgueses'],
-			['alberginia-farcida', 'Albergínia farcida', '2 albergínies, carn picada, tomàquet fregit, formatge ratllat'],
-			['burrata', 'Burrata amb tomàquet', '1 burrata, 2 tomàquets'],
-			['sopa-fideus', 'Sopa de fideus amb pernilet', 'caldo, fideus, pernilet'],
-			['gyozas', 'Gyozas', 'gyozas'],
-		];
-		for (const [id, nom, ing] of PLATS) if (!estat.files[`r-${id}`]) tocar(`r-${id}`, {t: 'recepta', nom, ingredients: ing.split(', ').map(llegirIngredient), qui: 'Arnau', creada: ara()});
-		if (!estat.files['g-so101-2026'])
-			tocar('g-so101-2026', {t: 'regal', per: 'Arnau', nom: 'Motors d’un braç robot SO-101 (el «follower») per a LeRobot', nota: 'Sense peces impreses: els 6 servos Feetech STS3215, la placa que els controla i la font d’alimentació. Uns 110-130 €. Seeed Studio, OpenELAB o AliExpress (Black Friday).', enllac: '', secret: false, qui: 'Arnau', quan: ara(), comprat: null, donat: false});
-		tocar('m-compra-2026-11-16', {t: 'marca', quan: ara()});
-	}
+	// (el que l'Arnau va demanar apuntar el novembre ja és al núvol, xifrat: aquí no hi va res vostre, que aquest fitxer és públic)
 	// les coses que eren a «Altres» i ara ja tenen el seu tipus (burrata, gyozas, pernilet...) es posen on toca
 	for (const c of totes('cosa')) if (c.cat === 'altres' && !c.arxivat && catDe(c.nom) !== 'altres') tocar(c.id, {...estat.files[c.id].o, cat: catDe(c.nom)});
-	// el Jordà ja era al calendari de qui és a Reus: el que vaig apuntar jo sobra
-	const jorda = estat.files['p-jorda-reus-2026-11']?.o;
-	if (jorda && !jorda.esborrat) tocar('p-jorda-reus-2026-11', {...jorda, esborrat: true});
 }
 function sembrarRecepta() {
 	for (const [id, nom, ing] of RECEPTES) {
@@ -1189,7 +1199,8 @@ function trossosRegals(text, per) {
 	return fora;
 }
 function afegirRegals(llista, secreta) {
-	const hiSon = new Set(totes('regal').filter((g) => !g.donat).map((g) => `${g.per}|${normal(g.nom)}`));
+	// la idea secreta que té l'altre no compta: dir «Ja hi era» la descobriria
+	const hiSon = new Set(totes('regal').filter((g) => !g.donat && !(g.secret && g.qui !== estat.qui)).map((g) => `${g.per}|${normal(g.nom)}`));
 	let n = 0;
 	for (const g of llista) {
 		const k = `${g.per}|${normal(g.nom)}`;
@@ -1304,13 +1315,15 @@ function llegirIcs(text) {
 }
 // els que es repeteixen (cada setmana, cada any...), desplegats entre dues dates
 const DIES_ICS = {MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6, SU: 0};
+const mouDies = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, d.getHours(), d.getMinutes(), d.getSeconds()); // per calendari: un dia pot tenir 23 o 25 hores
 function desplegar(evs, des, fins) {
 	const fora = [];
 	const canviats = new Set(evs.filter((e) => e.recId).map((e) => `${e.uid}|${e.recId}`));
 	for (const e of evs) {
-		const dura = (e.fi ?? e.inici).getTime() - e.inici.getTime() || (e.totDia ? 864e5 : 36e5);
+		const dura = (e.fi ?? e.inici).getTime() - e.inici.getTime() || 36e5;
+		const nDies = e.totDia ? Math.max(1, Math.round(((e.fi ?? e.inici) - e.inici) / 864e5)) : 0;
 		const posa = (ini) => {
-			const fi = new Date(ini.getTime() + dura);
+			const fi = e.totDia ? mouDies(ini, nDies) : new Date(ini.getTime() + dura);
 			if (fi > des && ini < fins && !e.excepte?.includes(ini.getTime()) && !(e.regla && canviats.has(`${e.uid}|${ini.getTime()}`)))
 				fora.push({titol: e.titol ?? '(sense títol)', lloc: e.lloc ?? '', totDia: e.totDia, inici: ini, fi});
 		};
@@ -1319,33 +1332,51 @@ function desplegar(evs, des, fins) {
 			continue;
 		}
 		const r = e.regla;
-		const cada = Number(r.INTERVAL ?? 1);
-		const fins2 = r.UNTIL ? dataIcs(r.UNTIL) : fins;
-		let n = 0;
+		const cada = Math.max(1, Number(r.INTERVAL ?? 1));
 		const maxim = Number(r.COUNT ?? 1e9);
-		const dies = r.BYDAY ? r.BYDAY.split(',').map((d) => DIES_ICS[d.slice(-2)]) : null;
-		for (let k = 0, d = new Date(e.inici); k < 800 && d <= fins2 && d < fins && n < maxim; k++) {
-			if (r.FREQ === 'WEEKLY' && dies) {
-				// la setmana de d: cada dia que toca
-				const dl = new Date(d);
-				dl.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-				for (const dia of dies) {
-					const x = new Date(dl);
-					x.setDate(dl.getDate() + ((dia + 6) % 7));
-					if (x < e.inici || x > fins2 || n >= maxim) continue;
-					n++;
-					posa(x);
-				}
-				d.setDate(d.getDate() + 7 * cada);
-				continue;
+		let final = r.UNTIL ? dataIcs(r.UNTIL) : fins;
+		if (r.UNTIL && !r.UNTIL.includes('T')) final = new Date(mouDies(final, 1) - 1); // fins a un dia: aquell dia hi entra
+		if (!final || final > fins) final = fins;
+		const i0 = e.inici;
+		const dia = (a, m, d) => new Date(a, m, d, i0.getHours(), i0.getMinutes(), i0.getSeconds());
+		const llista = (x) => (x ? x.split(',') : null);
+		const perDia = llista(r.BYDAY)?.map((d) => ({dia: DIES_ICS[d.slice(-2)], quin: parseInt(d, 10) || 0})); // «1MO»: el primer dilluns; «-1FR»: l'últim divendres
+		// els dies d'un mes que toquen (els que no existeixen, com el 31 d'abril, no hi són)
+		const delMes = (a, m) => {
+			const ultim = new Date(a, m + 1, 0).getDate();
+			let ds;
+			if (r.BYMONTHDAY) ds = llista(r.BYMONTHDAY).map((x) => (Number(x) < 0 ? ultim + 1 + Number(x) : Number(x)));
+			else if (perDia)
+				ds = perDia.flatMap(({dia: w, quin}) => {
+					const tots = Array.from({length: ultim}, (_, x) => x + 1).filter((x) => new Date(a, m, x).getDay() === w);
+					return quin ? [tots.at(quin > 0 ? quin - 1 : quin)].filter(Boolean) : tots;
+				});
+			else ds = [i0.getDate()];
+			ds = [...new Set(ds)].filter((x) => x >= 1 && x <= ultim).sort((x, y) => x - y);
+			if (r.BYSETPOS) ds = llista(r.BYSETPOS).map((x) => ds.at(Number(x) > 0 ? Number(x) - 1 : Number(x))).filter(Boolean);
+			return ds.map((x) => dia(a, m, x));
+		};
+		const [a0, m0, d0] = [i0.getFullYear(), i0.getMonth(), i0.getDate()];
+		// cada volta és un dia, una setmana, un mes o un any: quan comença i quins dies hi toquen
+		const volta = {
+			DAILY: (k) => [dia(a0, m0, d0 + k * cada), (d) => (!perDia || perDia.some((x) => x.dia === d.getDay()) ? [d] : [])],
+			WEEKLY: (k) => [dia(a0, m0, d0 - ((i0.getDay() + 6) % 7) + 7 * k * cada), (dl) => (perDia ?? [{dia: i0.getDay()}]).map((x) => (x.dia + 6) % 7).sort((x, y) => x - y).map((x) => mouDies(dl, x))],
+			MONTHLY: (k) => [new Date(a0, m0 + k * cada, 1), (d) => delMes(d.getFullYear(), d.getMonth())],
+			YEARLY: (k) => [new Date(a0 + k * cada, 0, 1), (d) => (llista(r.BYMONTH)?.map((x) => Number(x) - 1) ?? [m0]).flatMap((m) => delMes(d.getFullYear(), m))],
+		}[r.FREQ];
+		if (!volta) {
+			posa(i0);
+			continue;
+		}
+		let n = 0;
+		for (let k = 0; k < 40000 && n < maxim; k++) {
+			const [comenca, quins] = volta(k);
+			if (new Date(comenca).setHours(0, 0, 0, 0) > final) break;
+			for (const x of quins(comenca)) {
+				if (x < i0 || x > final || n >= maxim) continue;
+				n++;
+				posa(x);
 			}
-			n++;
-			posa(new Date(d));
-			if (r.FREQ === 'DAILY') d.setDate(d.getDate() + cada);
-			else if (r.FREQ === 'WEEKLY') d.setDate(d.getDate() + 7 * cada);
-			else if (r.FREQ === 'MONTHLY') d.setMonth(d.getMonth() + cada);
-			else if (r.FREQ === 'YEARLY') d.setFullYear(d.getFullYear() + cada);
-			else break;
 		}
 	}
 	return fora;
@@ -1407,7 +1438,7 @@ function totsEvents() {
 		const qui = pers.length > 1 ? JUNTS : pers[0];
 		const titol = `${p.titol}${FRANGES[p.franja] ? ` · ${FRANGES[p.franja]}` : ''}${pers.length === 1 && pers[0] !== estat.qui ? ` · ${pers[0]}` : ''}`;
 		const inici = new Date(`${p.dia}T${p.hora ?? '00:00'}:00`);
-		const fi = p.hora ? new Date(inici) : new Date(iniciDia(p.fins ?? p.dia).getTime() + 864e5); // "fins": plans de diversos dies // amb hora: només l'inici (no sabem quan s'acaba)
+		const fi = p.hora ? new Date(inici) : fiDia(p.fins ?? p.dia); // "fins": plans de diversos dies // amb hora: només l'inici (no sabem quan s'acaba)
 		fora.push({titol, nom: p.titol, inici, fi, totDia: !p.hora, qui, tipus: 'plans', partit: false, pla: p.id, franja: p.hora ? null : p.franja, lloc: p.lloc, festa: !!p.festa, estat: p.estat === 'proposta' ? 'proposta' : 'fix', persones: pers, apat: APATS.some(([a]) => a === p.apat) ? p.apat : null,
 			color: qui === JUNTS ? 'var(--accent)' : /barça|barca/i.test(p.titol) ? COLOR_BARCA : /real tiesada/i.test(p.titol) ? COLOR_REAL : 'var(--tinta-2)'});
 	}
@@ -1426,7 +1457,7 @@ function totsEvents() {
 const iniciDia = (dia) => new Date(`${dia}T00:00:00`);
 // un pla sense hora que és un àpat fora («Oficina», per dinar) diu «Dinar» en lloc de «Tot el dia»
 const etiquetaHora = (e, totDia = 'Tot el dia') => (e.totDia ? (e.apat ? majuscula(e.apat) : totDia) : horaDe(e.inici));
-const fiDia = (dia) => new Date(iniciDia(dia).getTime() + 864e5);
+const fiDia = (dia) => new Date(Number(dia.slice(0, 4)), Number(dia.slice(5, 7)) - 1, Number(dia.slice(8, 10)) + 1);
 const delDia = (evs, dia) => evs.filter((e) => e.inici < fiDia(dia) && e.fi > iniciDia(dia));
 const horaDe = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 // qui no menja a casa: algú amb un pla (amb hora) que agafa l'hora de dinar o de sopar
@@ -1436,8 +1467,9 @@ const apatDelTitol = (x) => (x.festa || /\bcasa\b/i.test(x.titol) ? null : /\b(s
 function foraDeCasa(evs, dia) {
 	const fora = [];
 	for (const [apat, h0, h1] of APATS) {
-		const a = new Date(iniciDia(dia).getTime() + h0 * 36e5);
-		const b = new Date(iniciDia(dia).getTime() + h1 * 36e5);
+		const a = iniciDia(dia), b = iniciDia(dia);
+		a.setHours(0, h0 * 60);
+		b.setHours(0, h1 * 60);
 		for (const q of PERSONES) {
 			// un pla marcat com a àpat fora («Oficina» per dinar) o qualsevol pla amb hora que agafa l'hora de menjar
 			const hiVa = (x) => (x.persones ?? [x.qui]).includes(q) || x.qui === q || x.qui === JUNTS;
@@ -2802,6 +2834,7 @@ async function entrar(codi, qui) {
 	if (estat.codi && normCodi(estat.codi) !== normCodi(codi)) {
 		estat.files = {};
 		estat.cua = new Set();
+		estat.bases = {};
 		guardat.posar('llar-sembrat', false);
 		desar();
 	}
