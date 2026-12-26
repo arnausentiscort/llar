@@ -1993,7 +1993,7 @@ const temaTriat = () => guardat.llegir('llar-tema', 'clar');
 function posaTema() {
 	const fosc = temaTriat() === 'fosc' || (temaTriat() === 'auto' && nitMobil.matches);
 	document.documentElement.dataset.tema = fosc ? 'fosc' : 'clar';
-	document.querySelector('meta[name=theme-color]')?.setAttribute('content', fosc ? '#1c2327' : '#f4f2ed');
+	document.querySelector('meta[name=theme-color]')?.setAttribute('content', fosc ? '#302a16' : '#f4ecd2');
 }
 nitMobil.addEventListener?.('change', posaTema);
 
